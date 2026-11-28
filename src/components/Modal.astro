@@ -15,14 +15,28 @@
                 <span class="text-text-muted text-xs">/</span>
                 <h3 id="modalTitle" class="text-sm sm:text-base font-medium text-text-primary truncate">Titre</h3>
             </div>
-            <button
-                id="closeModalBtn"
-                type="button"
-                class="h-8 px-3 rounded-lg bg-surface-raised border border-border-subtle hover:border-border-hover text-xs text-text-secondary hover:text-text-primary transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0"
-            >
-                <span>Fermer</span>
-                <kbd>Échap</kbd>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    id="copyArticleLinkBtn"
+                    type="button"
+                    class="hidden h-8 px-3 rounded-lg bg-surface-raised border border-border-subtle hover:border-border-hover text-xs text-text-secondary hover:text-text-primary transition-colors cursor-pointer items-center gap-1.5 shrink-0"
+                    title="Copier le lien direct vers cet article"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                    <span id="copyArticleLinkLabel">Copier le lien</span>
+                </button>
+                <button
+                    id="closeModalBtn"
+                    type="button"
+                    class="h-8 px-3 rounded-lg bg-surface-raised border border-border-subtle hover:border-border-hover text-xs text-text-secondary hover:text-text-primary transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0"
+                >
+                    <span>Fermer</span>
+                    <kbd>Échap</kbd>
+                </button>
+            </div>
         </div>
 
         <!-- Contenu scrollable -->

@@ -3,6 +3,7 @@ import {
     getProjectYears,
     blogPosts,
     getArticleByProjectId,
+    getArticleBySlug,
     profile,
     simulatorModes,
     type Project,
@@ -925,6 +926,52 @@ const modalCategory = document.getElementById("modalCategory");
 const modalTitle = document.getElementById("modalTitle");
 const modalContent = document.getElementById("modalContent");
 const closeModalBtn = document.getElementById("closeModalBtn");
+const copyArticleLinkBtn = document.getElementById("copyArticleLinkBtn");
+const copyArticleLinkLabel = document.getElementById("copyArticleLinkLabel");
+
+let activeArticleSlug: string | null = null;
+let copyLinkFeedbackTimer: number | null = null;
+
+function buildArticleShareUrl(slug: string): string {
+    const url = new URL(window.location.href);
+    url.searchParams.set("article", slug);
+    url.hash = "";
+    return url.toString();
+}
+
+function setArticleUrlParam(slug: string, method: "pushState" | "replaceState" = "pushState") {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("article") === slug) return;
+    url.searchParams.set("article", slug);
+    window.history[method]({ articleSlug: slug }, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+function clearArticleUrlParam(method: "pushState" | "replaceState" = "pushState") {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("article")) return;
+    url.searchParams.delete("article");
+    window.history[method](null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+function resetCopyArticleLinkButton() {
+    if (copyLinkFeedbackTimer !== null) {
+        window.clearTimeout(copyLinkFeedbackTimer);
+        copyLinkFeedbackTimer = null;
+    }
+    if (copyArticleLinkLabel) {
+        copyArticleLinkLabel.textContent = "Copier le lien";
+    }
+    if (copyArticleLinkBtn) {
+        copyArticleLinkBtn.classList.remove("text-positive", "border-positive-border");
+        copyArticleLinkBtn.classList.add("text-text-secondary", "border-border-subtle");
+    }
+}
+
+function setCopyArticleLinkButtonVisible(visible: boolean) {
+    if (!copyArticleLinkBtn) return;
+    copyArticleLinkBtn.classList.toggle("hidden", !visible);
+    copyArticleLinkBtn.classList.toggle("inline-flex", visible);
+}
 
 function renderProjectVisual(view: ProjectView) {
     if (view.type === "terminal" || view.type === "code") {
@@ -966,6 +1013,14 @@ function renderProjectVisual(view: ProjectView) {
 
 function openProjectPopup(project: Project) {
     if (!modalBackdrop || !modalCategory || !modalTitle || !modalContent) return;
+
+    const hadArticleOpen = activeArticleSlug !== null;
+    activeArticleSlug = null;
+    resetCopyArticleLinkButton();
+    setCopyArticleLinkButtonVisible(false);
+    if (hadArticleOpen) {
+        clearArticleUrlParam("pushState");
+    }
 
     modalCategory.textContent = `${project.type} · ${project.yearDisplay}`;
     modalTitle.textContent = project.cleanTitle;
@@ -1113,8 +1168,17 @@ function openProjectPopup(project: Project) {
     modalBackdrop.classList.add("open");
 }
 
-function openBlogPopup(post: BlogPost) {
+function openBlogPopup(post: BlogPost, options: { updateHistory?: boolean } = {}) {
     if (!modalBackdrop || !modalCategory || !modalTitle || !modalContent) return;
+
+    const { updateHistory = true } = options;
+    activeArticleSlug = post.slug;
+    resetCopyArticleLinkButton();
+    setCopyArticleLinkButtonVisible(true);
+
+    if (updateHistory) {
+        setArticleUrlParam(post.slug, "pushState");
+    }
 
     modalCategory.textContent = "Article";
     modalTitle.textContent = post.title;
@@ -1176,11 +1240,20 @@ function openBlogPopup(post: BlogPost) {
     modalBackdrop.classList.add("open");
 }
 
-function closeModal() {
+function closeModal(options: { updateHistory?: boolean } = {}) {
+    const { updateHistory = true } = options;
+    const hadArticleOpen = activeArticleSlug !== null;
+    activeArticleSlug = null;
+    resetCopyArticleLinkButton();
+    setCopyArticleLinkButtonVisible(false);
     modalBackdrop?.classList.remove("open");
+
+    if (updateHistory && hadArticleOpen) {
+        clearArticleUrlParam("pushState");
+    }
 }
 
-closeModalBtn?.addEventListener("click", closeModal);
+closeModalBtn?.addEventListener("click", () => closeModal());
 modalBackdrop?.addEventListener("click", (e) => {
     if (e.target === modalBackdrop) closeModal();
 });
@@ -1189,6 +1262,63 @@ window.addEventListener("keydown", (e) => {
         closeModal();
     }
 });
+
+copyArticleLinkBtn?.addEventListener("click", async () => {
+    if (!activeArticleSlug) return;
+    const shareUrl = buildArticleShareUrl(activeArticleSlug);
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareUrl);
+        } else {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+        }
+
+        if (copyLinkFeedbackTimer !== null) {
+            window.clearTimeout(copyLinkFeedbackTimer);
+        }
+        if (copyArticleLinkLabel) {
+            copyArticleLinkLabel.textContent = "Lien copié !";
+        }
+        copyArticleLinkBtn.classList.remove("text-text-secondary", "border-border-subtle");
+        copyArticleLinkBtn.classList.add("text-positive", "border-positive-border");
+
+        copyLinkFeedbackTimer = window.setTimeout(() => {
+            resetCopyArticleLinkButton();
+        }, 2000);
+    } catch (err) {
+        console.error("Erreur lors de la copie du lien de l'article:", err);
+    }
+});
+
+function setupArticleDeepLinking() {
+    function syncFromUrl(isInitialLoad: boolean) {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("article")) {
+            const slug = params.get("article")?.trim() ?? "";
+            const post = slug ? getArticleBySlug(slug) : undefined;
+            if (post) {
+                document.getElementById("blogs")?.scrollIntoView({ behavior: "smooth" });
+                openBlogPopup(post, { updateHistory: false });
+            } else {
+                clearArticleUrlParam("replaceState");
+                if (!isInitialLoad && modalBackdrop?.classList.contains("open")) {
+                    closeModal({ updateHistory: false });
+                }
+            }
+        } else if (!isInitialLoad && modalBackdrop?.classList.contains("open")) {
+            closeModal({ updateHistory: false });
+        }
+    }
+
+    syncFromUrl(true);
+    window.addEventListener("popstate", () => syncFromUrl(false));
+}
 
 /* =================================================================
    5. NAVIGATION MOBILE, OBSERVATION DES SECTIONS, COPIE & THÈME
@@ -1322,3 +1452,4 @@ setupProjectFilters();
 setupBlogPosts();
 setupScrollObserver();
 setupCopyEmail();
+setupArticleDeepLinking();

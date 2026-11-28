@@ -81,6 +81,7 @@ export type LearningConfig = {
 
 export type BlogPost = {
     id: string;
+    slug: string;
     date: string;
     year: number;
     timestamp: number;
@@ -112,14 +113,14 @@ export const profile = {
     headline: "Conception logicielle, performance et systèmes",
     intro: "Étudiant en 3e année de BUT Informatique à l'IUT de Limoges (parcours Réalisation, conception et développement d'applications). Je travaille sur l'architecture logicielle, le bas niveau et l'optimisation de performances.",
     internship: {
-        badge: "Stage de 16 semaines — 22 février au 12 juin 2027",
-        title: "Stage de fin d'études — 16 semaines",
-        headline: "Recherche de stage de 16 semaines — 22 fév. au 12 juin 2027",
+        badge: "Stage de 16 semaines - 22 février au 12 juin 2027",
+        title: "Stage de fin d'études - 16 semaines",
+        headline: "Recherche de stage de 16 semaines - 22 fév. au 12 juin 2027",
         details:
             "Conception logicielle, développement backend / fullstack ou sujets exigeants en performance, systèmes et IA",
         duration: "16 semaines (22 février – 12 juin 2027)",
         startDate: "22 février 2027",
-        type: "Stage de 3e année de BUT Informatique — Parcours RCDA (IUT de Limoges)",
+        type: "Stage de 3e année de BUT Informatique - Parcours RCDA (IUT de Limoges)",
         location: "Limoges / Chauray, France entière ou télétravail",
         mobility: "Permis B, véhiculé",
     },
@@ -136,7 +137,7 @@ export const profile = {
         handle: "linkedin.com/in/hgbequet",
         description: "Parcours à l'IUT de Limoges, stage chez APEX Solutions et prise de contact",
     },
-    footer: "Hugo Béquet — 3e année de BUT Informatique, IUT de Limoges",
+    footer: "Hugo Béquet - 3e année de BUT Informatique, IUT de Limoges",
 };
 
 export const educationList: EducationItem[] = [
@@ -161,7 +162,7 @@ export const experienceHighlight: ExperienceItem = {
     location: "Cambes",
     period: "Avril – Juin 2026",
     duration: "10 semaines",
-    status: "Stage de 2e année — terminé",
+    status: "Stage de 2e année - terminé",
     projectId: "stage-apex-solutions",
     summary:
         "Développement en autonomie d'un MVP de simulateur physique en Python, après prise en main de la bibliographie scientifique en anglais.",
@@ -174,7 +175,7 @@ export const experienceHighlight: ExperienceItem = {
 
 export const profileExtras = {
     languages: [
-        { name: "Anglais", level: "Niveau B2 — courant technique" },
+        { name: "Anglais", level: "Niveau B2 - courant technique" },
     ],
     softSkills: [
         "Capacité d'analyse",
@@ -233,13 +234,13 @@ export const projects: Project[] = [
         startYear: 2026,
         endYear: 2026,
         yearDisplay: "Avril – Juin 2026",
-        kind: "Stage de 2e année (10 semaines) — APEX Solutions, Cambes",
+        kind: "Stage de 2e année (10 semaines) - APEX Solutions, Cambes",
         shortDesc:
             "Développement en autonomie d'un MVP de simulateur physique en Python : profilage cProfile, refactoring Data-Oriented Design (AoS vers SoA avec NumPy), vectorisation SIMD et solveurs SciPy.",
         categoryTag: "Python",
         tags: ["Python", "NumPy", "SciPy", "Panel", "cProfile", "Performance"],
         context:
-            "Stagiaire Développeur Python chez APEX Solutions (Cambes) — Avril – Juin 2026 (10 semaines, terminé)",
+            "Stagiaire Développeur Python chez APEX Solutions (Cambes) - Avril – Juin 2026 (10 semaines, terminé)",
         visibilityLabel: "Code privé (entreprise)",
         fullDescription:
             "Développement en autonomie d'un MVP de simulateur physique en Python, en s'appuyant sur la prise en main de la bibliographie scientifique en anglais. Le travail a porté sur l'architecture mémoire, l'optimisation des performances de calcul numérique et l'intégration de solveurs différentiels.",
@@ -259,7 +260,7 @@ export const projects: Project[] = [
 [cProfile] Goulots identifiés : boucles Python & allocations AoS
 [Refonte SoA + SIMD] Tableaux contigus NumPy activés
 [Adaptive Step] Échantillonnage temporel adaptatif sur les phases critiques
-[Solver] SciPy solve_ivp — résolution d'équations différentielles OK
+[Solver] SciPy solve_ivp - résolution d'équations différentielles OK
 [Result] Réduction significative du temps d'exécution validée`,
             },
             {
@@ -305,12 +306,12 @@ def compute_forces_vectorized(state: SimulationStateSoA, k: float, damping: floa
         startYear: 2025,
         endYear: 2027,
         yearDisplay: "2025 – 2027",
-        kind: "SAÉ — Équipe agile (5 puis 10)",
+        kind: "SAÉ - Équipe agile (5 puis 10)",
         shortDesc:
             "Plateforme web fullstack (Java Spring Boot, Vue.js, MariaDB) pour la gestion des ressources administratives des enseignants de l'IUT de Limoges, menée sur 2 ans.",
         categoryTag: "Spring Boot / Vue.js",
         tags: ["Java", "Spring Boot", "Vue.js", "API REST", "MariaDB", "JUnit", "SonarQube"],
-        context: "Projet académique (SAÉ) sur 2 ans — Développement backend et base de données en équipe agile (5 puis 10)",
+        context: "Projet académique (SAÉ) sur 2 ans - Développement backend et base de données en équipe agile (5 puis 10)",
         visibilityLabel: "Code privé",
         fullDescription:
             "Conception et développement d'une plateforme web fullstack destinée à simplifier la gestion des ressources administratives des enseignants de l'IUT de Limoges. Projet piloté sur le cycle de vie complet pendant 2 ans jusqu'à la mise en production et la maintenance.",
@@ -382,7 +383,7 @@ $ npm run build
             "Émulateur en C++17 d'un processeur 8-bit (16 registres, > 65 Mo de mémoire, IVT 255 entrées) avec assembleur sur mesure, tests GoogleTest et débogueur ImGui.",
         categoryTag: "C++17",
         tags: ["C++17", "xmake", "ImGui", "GoogleTest", "nlohmann_json"],
-        context: "Projet personnel en autonomie — Juillet – Août 2025",
+        context: "Projet personnel en autonomie - Juillet – Août 2025",
         github: "https://github.com/hbequet/FlaPU2Engine",
         fullDescription:
             "Développement complet en C++17 (premier projet dans ce langage) d'un émulateur de processeur 8-bit (16 registres, mémoire configurable au-delà de 65 Mo) capable d'interpréter et d'exécuter un langage d'assemblage conçu sur mesure, accompagné d'une interface de débogage ImGui.",
@@ -443,8 +444,8 @@ $ npm run build
     },
     {
         id: "rl-belote",
-        title: "Reinforcement Learning — IA pour la Belote | Perso",
-        cleanTitle: "RL — IA pour la Belote",
+        title: "Reinforcement Learning - IA pour la Belote | Perso",
+        cleanTitle: "RL - IA pour la Belote",
         type: "Perso",
         startYear: 2025,
         endYear: 2025,
@@ -454,7 +455,7 @@ $ npm run build
             "IA apprenant à jouer à la Belote par renforcement : moteur de règles en Rust exposé vers Python via Maturin (PyO3) et entraîné avec PyTorch.",
         categoryTag: "Rust / PyTorch",
         tags: ["Rust", "Python", "PyTorch", "Maturin"],
-        context: "Projet personnel en autonomie — Août 2025",
+        context: "Projet personnel en autonomie - Août 2025",
         github: "https://github.com/hbequet/rl_belote",
         fullDescription:
             "Création d'une intelligence artificielle capable d'apprendre de manière autonome à jouer à la Belote par apprentissage par renforcement. L'environnement et les règles sont codés en Rust pour maximiser la vitesse de simulation, puis exposés à Python/PyTorch via Maturin (PyO3).",
@@ -525,12 +526,12 @@ $ python train_agent.py
         startYear: 2025,
         endYear: 2025,
         yearDisplay: "Avril – Juin 2025",
-        kind: "Projet académique — Équipe de 4",
+        kind: "Projet académique - Équipe de 4",
         shortDesc:
             "Application de bureau en Java et JavaFX pour jouer à une variante personnalisée du jeu de plateau Latice, structurée selon une architecture MVC testée sous JUnit.",
         categoryTag: "Java / JavaFX",
         tags: ["Java", "JavaFX", "JUnit", "MVC"],
-        context: "Projet académique en équipe de 4 (développement fullstack) — Avril – Juin 2025",
+        context: "Projet académique en équipe de 4 (développement fullstack) - Avril – Juin 2025",
         visibilityLabel: "Code privé",
         fullDescription:
             "Conception et développement d'une application de bureau permettant de jouer à une variante personnalisée du jeu de plateau Latice, avec une séparation stricte entre le moteur de règles et les interfaces d'affichage.",
@@ -582,14 +583,14 @@ $ python train_agent.py
         startYear: 2026,
         endYear: 2027,
         yearDisplay: "2026 – 2027",
-        kind: "Projet académique (équipe de 14) — Développeur API",
+        kind: "Projet académique (équipe de 14) - Développeur API",
         status: "En cours",
         shortDesc:
             "Plateforme web collaborative de gestion de projets sur architecture NoSQL hybride (MongoDB + seconde base NoSQL). Conception et développement de l'API REST (Node.js / Express.js), requêtes NoSQL complexes et documentation API.",
         categoryTag: "Node.js / NoSQL",
         tags: ["Node.js", "Express.js", "API REST", "MongoDB", "NoSQL", "JWT", "React"],
         context:
-            "Projet académique (équipe de 14 étudiants) — Rôle : Développeur API (2026 – 2027, en cours)",
+            "Projet académique (équipe de 14 étudiants) - Rôle : Développeur API (2026 – 2027, en cours)",
         visibilityLabel: "Code privé (en cours)",
         fullDescription:
             "Développement d'une plateforme web collaborative de gestion de projets (authentification JWT et rôles, gestion des projets/tâches, commentaires, tableau de bord, notifications/dépendances) reposant sur une architecture NoSQL hybride (MongoDB + seconde base NoSQL dédiée). Je suis en charge de la conception et du développement de l'API REST (Node.js / Express.js), des requêtes NoSQL complexes et de la documentation API en coordination avec les pôles BDD, sécurité et front-end React.",
@@ -604,7 +605,7 @@ $ python train_agent.py
                 type: "steps",
                 steps: [
                     {
-                        title: "API REST — Node.js / Express.js",
+                        title: "API REST - Node.js / Express.js",
                         desc: "Conception des routes, contrôleurs, middlewares d'authentification JWT / RBAC et contrats d'API documentés pour le front-end React.",
                     },
                     {
@@ -644,12 +645,12 @@ $ python train_agent.py
         startYear: 2026,
         endYear: 2026,
         yearDisplay: "Été 2026 (continu)",
-        kind: "Projet personnel — Infrastructure & Auto-hébergement",
+        kind: "Projet personnel - Infrastructure & Auto-hébergement",
         shortDesc:
             "Serveur personnel auto-hébergé sous NixOS géré de manière déclarative via Nix Flakes, regroupant une dizaine de services modulaires sans collisions de ports.",
         categoryTag: "NixOS / IaC",
         tags: ["NixOS", "Nix", "Linux", "Docker", "Forgejo", "Pi-hole"],
-        context: "Projet personnel — Administration système & configuration déclarative (Été 2026, maintenance continue)",
+        context: "Projet personnel - Administration système & configuration déclarative (Été 2026, maintenance continue)",
         visibilityLabel: "Code privé",
         fullDescription:
             "Mise en place et maintenance d'un serveur personnel auto-hébergé sous NixOS géré de manière déclarative via Nix Flakes, regroupant une dizaine de services quotidiens (forge Git, DNS local, synchronisation de fichiers, multimédia et gestion de conteneurs).",
@@ -904,6 +905,7 @@ export const learning: LearningConfig = {
 export const blogPosts: BlogPost[] = [
     {
         id: "rl-belote",
+        slug: "ia-belote-rl",
         date: "28 nov. 2026",
         year: 2026,
         timestamp: new Date("2026-09-15").getTime(),
@@ -912,7 +914,7 @@ export const blogPosts: BlogPost[] = [
         summary:
             "Comment coupler un moteur de jeu en Rust avec PyTorch via Maturin, et casser une boucle de blocage entre la phase d'enchères et la phase de jeu lors de l'entraînement.",
         tags: ["Rust", "Python", "PyTorch", "Maturin", "Reinforcement Learning"],
-        project: "Reinforcement Learning — Belote",
+        project: "Reinforcement Learning - Belote",
         projectId: "rl-belote",
         content: `
             <h2>Contexte</h2>
@@ -920,7 +922,7 @@ export const blogPosts: BlogPost[] = [
                 L'objectif de ce projet personnel était de créer une intelligence artificielle capable d'apprendre de manière autonome à jouer à la <strong>Belote</strong> par apprentissage par renforcement (<em>Reinforcement Learning</em>).
             </p>
             <p>
-                La Belote présente deux difficultés majeures pour du RL : le besoin de simuler un très grand nombre de parties rapidement, et le fait que le jeu se découpe en <strong>deux phases interdépendantes</strong> — la phase d'<strong>enchères</strong> (choisir de prendre ou passer) et la phase de <strong>jeu de la carte</strong>.
+                La Belote présente deux difficultés majeures pour du RL : le besoin de simuler un très grand nombre de parties rapidement, et le fait que le jeu se découpe en <strong>deux phases interdépendantes</strong> - la phase d'<strong>enchères</strong> (choisir de prendre ou passer) et la phase de <strong>jeu de la carte</strong>.
             </p>
 
             <h2>1. Architecture hybride : Rust pour la vitesse, Python pour l'IA</h2>
@@ -970,6 +972,7 @@ export const blogPosts: BlogPost[] = [
     },
     {
         id: "python-dod-numpy",
+        slug: "optimisation-python-dod",
         date: "28 nov. 2026",
         year: 2026,
         timestamp: new Date("2026-07-01").getTime(),
@@ -1002,8 +1005,8 @@ export const blogPosts: BlogPost[] = [
                 Le levier d'optimisation le plus structurant consiste à repenser l'organisation des données en mémoire en adoptant un paradigme <strong>Data-Oriented Design (DoD)</strong> :
             </p>
             <ul>
-                <li><strong>Avant (Array of Structures — AoS) :</strong> chaque entité ou état de calcul est encapsulé dans un objet distinct, ce qui fragmente les données en mémoire et impose des boucles côté interpréteur Python.</li>
-                <li><strong>Après (Structure of Arrays — SoA) :</strong> les champs homogènes sont regroupés dans des tableaux contigus sous <strong>NumPy</strong>.</li>
+                <li><strong>Avant (Array of Structures - AoS) :</strong> chaque entité ou état de calcul est encapsulé dans un objet distinct, ce qui fragmente les données en mémoire et impose des boucles côté interpréteur Python.</li>
+                <li><strong>Après (Structure of Arrays - SoA) :</strong> les champs homogènes sont regroupés dans des tableaux contigus sous <strong>NumPy</strong>.</li>
             </ul>
             <p>
                 Cette disposition contiguë améliore la localité du cache CPU et ouvre la voie à la <strong>vectorisation (SIMD)</strong> : les opérations arithmétiques critiques sont exécutées en bloc par les routines compilées en C de NumPy plutôt qu'élément par élément en Python.
@@ -1029,6 +1032,7 @@ export const blogPosts: BlogPost[] = [
     },
     {
         id: "flapu2engine",
+        slug: "emulateur-flapu2engine",
         date: "28 nov 2025",
         year: 2025,
         timestamp: new Date("2025-08-01").getTime(),
@@ -1063,7 +1067,7 @@ export const blogPosts: BlogPost[] = [
                 Un processeur 8-bit manipule nativement des valeurs entre <code>0</code> et <code>255</code>, mais l'émulateur devait piloter des périphériques plus riches : un écran <strong>1280×720</strong> en RGB, un afficheur numérique 16 bits, un afficheur texte de 20 caractères, un générateur aléatoire, une file d'entrées clavier et un timer périodique.
             </p>
             <p>
-                L'interaction passe par deux instructions dédiées — <code>PLD</code> (lecture d'un port vers un registre) et <code>PST</code> (écriture vers un port ou déclenchement d'une action) — avec deux choix clés :
+                L'interaction passe par deux instructions dédiées - <code>PLD</code> (lecture d'un port vers un registre) et <code>PST</code> (écriture vers un port ou déclenchement d'une action) - avec deux choix clés :
             </p>
             <ul>
                 <li><strong>Passage multi-registres :</strong> pour dépasser la limite 8 bits (coordonnées 16 bits, couleurs RGB ou durée du timer), un port accepte plusieurs registres combinés (par exemple <code>PST pixel_color [r1:r2:r3]</code> ou <code>PST input_timer_ms [r5:r6]</code>).</li>
@@ -1101,6 +1105,10 @@ export const blogPosts: BlogPost[] = [
 
 export function getArticleByProjectId(projectId: string): BlogPost | undefined {
     return blogPosts.find((post) => post.projectId === projectId);
+}
+
+export function getArticleBySlug(slug: string): BlogPost | undefined {
+    return blogPosts.find((post) => post.slug === slug);
 }
 
 // Détermination dynamique automatique des années de blog disponibles
