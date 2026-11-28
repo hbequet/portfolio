@@ -19,6 +19,7 @@ export type Project = {
     type: ProjectType;
     startYear: number;
     endYear?: number;
+    years?: number[];
     yearDisplay: string;
     kind: string;
     shortDesc: string;
@@ -87,6 +88,8 @@ export type BlogPost = {
     title: string;
     summary: string;
     tags: string[];
+    project?: string;
+    projectId?: string;
     content: string;
 };
 
@@ -95,74 +98,77 @@ export type NavItem = {
     label: string;
 };
 
-export type MathShape = {
-    id: "torus" | "sphere" | "knot";
+export type SimulatorMode = {
+    id: "soa" | "aos" | "peak";
     label: string;
     shortName: string;
+    layoutLabel: string;
+    execLabel: string;
+    stepLabel: string;
 };
 
 export const profile = {
     name: "Hugo Béquet",
-    headline: "Développeur conception logicielle, performance & systèmes.",
-    intro: "Étudiant en 3ème année de BUT Informatique à l'IUT de Limoges (parcours Réalisation, conception et développement d'applications), je m'intéresse particulièrement à la conception logicielle, à l'architecture et à l'optimisation des performances.",
+    headline: "Conception logicielle, performance et systèmes",
+    intro: "Étudiant en 3e année de BUT Informatique à l'IUT de Limoges (parcours Réalisation, conception et développement d'applications). Je travaille sur l'architecture logicielle, le bas niveau et l'optimisation de performances.",
     internship: {
-        badge: "Recherche active de stage — 16 semaines du 22 février au 12 juin 2027",
-        title: "Objectif de stage (16 semaines — 22 février au 12 juin 2027)",
-        headline: "Recherche de stage de fin d'études (16 semaines) — 22 fév. au 12 juin 2027",
+        badge: "Stage de 16 semaines — 22 février au 12 juin 2027",
+        title: "Stage de fin d'études — 16 semaines",
+        headline: "Recherche de stage de 16 semaines — 22 fév. au 12 juin 2027",
         details:
-            "Conception logicielle, développement fullstack / backend ou problématiques techniques exigeantes en performance, systèmes et IA.",
+            "Conception logicielle, développement backend / fullstack ou sujets exigeants en performance, systèmes et IA",
         duration: "16 semaines (22 février – 12 juin 2027)",
         startDate: "22 février 2027",
-        type: "Stage de 3ème année de BUT Informatique — Parcours RCDA (IUT de Limoges)",
-        location: "Limoges / Chauray (Nouvelle-Aquitaine), France entière ou Télétravail",
-        mobility: "Permis B — Véhiculé",
+        type: "Stage de 3e année de BUT Informatique — Parcours RCDA (IUT de Limoges)",
+        location: "Limoges / Chauray, France entière ou télétravail",
+        mobility: "Permis B, véhiculé",
     },
     contactIntro:
-        "Étudiant en 3ème année de BUT Informatique à l'IUT de Limoges, je recherche un stage de fin d'études de 16 semaines du 22 février au 12 juin 2027 pour contribuer au développement, à l'architecture logicielle et à la résolution de problèmes complexes.",
+        "Étudiant en 3e année de BUT Informatique à l'IUT de Limoges, je recherche un stage de fin d'études de 16 semaines du 22 février au 12 juin 2027 en conception logicielle, systèmes ou performance.",
     email: "bequet.hg@gmail.com",
     github: {
         url: "https://github.com/hbequet",
         handle: "github.com/hbequet",
-        description: "Dépôts publics de mes projets personnels.",
+        description: "Dépôts publics de mes projets personnels",
     },
     linkedin: {
         url: "https://www.linkedin.com/in/hgbequet",
         handle: "linkedin.com/in/hgbequet",
-        description: "Parcours à l'IUT de Limoges, stage chez APEX Solutions et prise de contact.",
+        description: "Parcours à l'IUT de Limoges, stage chez APEX Solutions et prise de contact",
     },
-    footer: "Hugo Béquet — Étudiant en 3ème année de BUT Informatique (IUT de Limoges)",
+    footer: "Hugo Béquet — 3e année de BUT Informatique, IUT de Limoges",
 };
 
 export const educationList: EducationItem[] = [
     {
         degree: "BUT Informatique",
         school: "IUT de Limoges",
-        period: "Septembre 2024 – Présent",
-        details: "Parcours : Réalisation, conception et développement d'applications.",
-        status: "3ème année en cours",
+        period: "Sept. 2024 – Présent",
+        details: "Parcours Réalisation, conception et développement d'applications",
+        status: "3e année en cours",
     },
     {
         degree: "Baccalauréat Général",
-        school: "Lycée Saint-André à Niort",
-        period: "Septembre 2023 – Juin 2024",
-        details: "Spécialités : Mathématiques, Numérique et Sciences Informatiques (NSI).",
+        school: "Lycée Saint-André, Niort",
+        period: "Sept. 2023 – Juin 2024",
+        details: "Spécialités Mathématiques et Numérique et Sciences Informatiques (NSI)",
     },
 ];
 
 export const experienceHighlight: ExperienceItem = {
-    role: "Stagiaire Développeur Python (R&D)",
+    role: "Stagiaire Développeur Python",
     company: "APEX Solutions",
     location: "Cambes",
     period: "Avril – Juin 2026",
     duration: "10 semaines",
     status: "Stage de 2e année — terminé",
-    projectId: "stage-apex-tsunami",
+    projectId: "stage-apex-solutions",
     summary:
-        "Développement en autonomie d'un MVP en Python (simulateur physique TSUNAMI) pour le calcul des impacts d'une explosion sous-marine (ondes directes/réfléchies et dynamique de la bulle de gaz).",
+        "Développement en autonomie d'un MVP de simulateur physique en Python, après prise en main de la bibliographie scientifique en anglais.",
     highlights: [
-        "Acquisition de la bibliographie technique en anglais sur les explosions sous-marines.",
-        "Temps d'exécution divisé par 150 (0,018 s en moyenne) via profiling cProfile, refonte Data-Oriented Design (AoS → SoA NumPy) et vectorisation SIMD.",
-        "Échantillonnage temporel adaptatif (jusqu'à 50 µs sur les pics) et résolution d'EOM avec SciPy (solve_ivp).",
+        "Profilage de la pile d'appels (cProfile), refactoring architectural vers du Data-Oriented Design (AoS vers SoA avec NumPy) et vectorisation (SIMD) réduisant significativement le temps d'exécution.",
+        "Mise en place d'un échantillonnage temporel adaptatif sur les phases critiques de la simulation.",
+        "Intégration de solveurs numériques (SciPy solve_ivp) pour des équations différentielles et visualisation avec Panel.",
     ],
 };
 
@@ -177,7 +183,7 @@ export const profileExtras = {
         "Travail d'équipe",
     ],
     interests: [
-        { name: "Culture japonaise", detail: "Langue et société" },
+        { name: "Culture japonaise", detail: "Langue et culture" },
         { name: "Jeux vidéo", detail: "Créativité, game design" },
     ],
 };
@@ -187,65 +193,86 @@ export const navItems: NavItem[] = [
     { id: "formations", label: "Parcours" },
     { id: "projets", label: "Projets" },
     { id: "technos", label: "Compétences" },
-    { id: "blogs", label: "Blogs" },
+    { id: "blogs", label: "Articles" },
     { id: "contact", label: "Contact & Stage" },
 ];
 
-export const mathShapes: MathShape[] = [
-    { id: "torus", label: "Tore 3D (projection 2D)", shortName: "Tore" },
-    { id: "sphere", label: "Sphère paramétrique", shortName: "Sphère" },
-    { id: "knot", label: "Nœud de trèfle 3D", shortName: "Hélice" },
+export const simulatorModes: SimulatorMode[] = [
+    {
+        id: "soa",
+        label: "SoA NumPy + SIMD",
+        shortName: "SoA · SIMD",
+        layoutLabel: "SoA (NumPy)",
+        execLabel: "Vectorisé SIMD",
+        stepLabel: "Adaptatif",
+    },
+    {
+        id: "aos",
+        label: "AoS Python initial",
+        shortName: "AoS · Initial",
+        layoutLabel: "AoS (Objets)",
+        execLabel: "Boucle Python",
+        stepLabel: "Pas fixe",
+    },
+    {
+        id: "peak",
+        label: "Zoom phase critique",
+        shortName: "Phase critique",
+        layoutLabel: "SoA (NumPy)",
+        execLabel: "SciPy solve_ivp",
+        stepLabel: "Pas resserré",
+    },
 ];
 
 export const projects: Project[] = [
     {
-        id: "stage-apex-tsunami",
-        title: "Simulateur physique TSUNAMI | Pro",
-        cleanTitle: "Simulateur physique TSUNAMI",
+        id: "stage-apex-solutions",
+        title: "MVP de simulateur physique en Python | Pro",
+        cleanTitle: "MVP de simulateur physique en Python",
         type: "Pro",
         startYear: 2026,
         endYear: 2026,
         yearDisplay: "Avril – Juin 2026",
         kind: "Stage de 2e année (10 semaines) — APEX Solutions, Cambes",
         shortDesc:
-            "MVP en Python pour le calcul des impacts d'une explosion sous-marine : temps d'exécution divisé par 150 (0,018 s) via DoD (SoA NumPy) et vectorisation SIMD.",
+            "Développement en autonomie d'un MVP de simulateur physique en Python : profilage cProfile, refactoring Data-Oriented Design (AoS vers SoA avec NumPy), vectorisation SIMD et solveurs SciPy.",
         categoryTag: "Python",
         tags: ["Python", "NumPy", "SciPy", "Panel", "cProfile", "Performance"],
         context:
-            "Stagiaire Développeur Python en autonomie chez APEX Solutions (Cambes) — Avril – Juin 2026 (10 semaines, terminé)",
+            "Stagiaire Développeur Python chez APEX Solutions (Cambes) — Avril – Juin 2026 (10 semaines, terminé)",
         visibilityLabel: "Code privé (entreprise)",
         fullDescription:
-            "Développement d'un MVP en Python pour le simulateur physique TSUNAMI destiné à calculer les impacts d'une explosion sous-marine (propagation des ondes directes/réfléchies et dynamique de la bulle de gaz), à partir de la bibliographie technique en anglais fournie par l'entreprise.",
+            "Développement en autonomie d'un MVP de simulateur physique en Python, en s'appuyant sur la prise en main de la bibliographie scientifique en anglais. Le travail a porté sur l'architecture mémoire, l'optimisation des performances de calcul numérique et l'intégration de solveurs différentiels.",
         technicalDetails: [
-            "Analyse du sujet : acquisition de la bibliographie technique en anglais sur les explosions sous-marines.",
-            "Division par 150 du temps d'exécution (0,018 s en moyenne) via profilage de la pile d'appels (cProfile).",
-            "Refactoring architectural vers un paradigme Data-Oriented Design (DoD) : passage d'une structure AoS à une structure SoA via NumPy.",
-            "Optimisation algorithmique : vectorisation (SIMD) et échantillonnage temporel adaptatif (précision accrue jusqu'à 50 µs sur les pics).",
-            "Modélisation mathématique : intégration de solveurs complexes (SciPy solve_ivp) pour résoudre les équations différentielles de mouvement (EOM) et visualisation avec Panel.",
+            "Prise en main de la bibliographie scientifique en anglais et développement en autonomie d'un MVP de simulateur physique en Python.",
+            "Profilage de la pile d'appels (cProfile) pour identifier précisément les goulots d'étranglement CPU.",
+            "Refactoring architectural vers du Data-Oriented Design (AoS vers SoA avec NumPy) et vectorisation (SIMD) réduisant significativement le temps d'exécution.",
+            "Échantillonnage temporel adaptatif sur les phases critiques afin de concilier précision numérique et coût de calcul.",
+            "Intégration de solveurs numériques (SciPy solve_ivp) pour la résolution d'équations différentielles et visualisation interactive avec Panel.",
         ],
         views: [
             {
-                tabTitle: "Profiling & Gain x150",
+                tabTitle: "Profilage & Pipeline",
                 type: "terminal",
-                content: `$ python -m cProfile -s cumtime run_tsunami_sim.py
-[TSUNAMI] Initialisation du modèle physique...
-[Legacy AoS] Temps moyen par simulation : 2.710 s
-[Refonte SoA + SIMD] Vectorisation NumPy activée
-[Adaptive Step] Précision dynamique : jusqu'à 50 µs sur les pics
-[Solver] SciPy solve_ivp terminé avec succès
-[Benchmark] Temps moyen mesuré : 0.018 s (Gain : x150)`,
+                content: `$ python -m cProfile -s cumtime run_simulation.py
+[Init] Chargement du modèle numérique...
+[cProfile] Goulots identifiés : boucles Python & allocations AoS
+[Refonte SoA + SIMD] Tableaux contigus NumPy activés
+[Adaptive Step] Échantillonnage temporel adaptatif sur les phases critiques
+[Solver] SciPy solve_ivp — résolution d'équations différentielles OK
+[Result] Réduction significative du temps d'exécution validée`,
             },
             {
                 tabTitle: "Extrait (SoA & Vectorisation)",
                 type: "code",
                 content: `# Passage d'une approche orientée objet (AoS) à une Structure of Arrays (SoA)
-class TsunamiStateSoA:
+class SimulationStateSoA:
     def __init__(self, n_nodes: int):
         self.pos_x = np.zeros(n_nodes, dtype=np.float64)
         self.vel_x = np.zeros(n_nodes, dtype=np.float64)
         self.acc_x = np.zeros(n_nodes, dtype=np.float64)
 
-def compute_forces_vectorized(state: TsunamiStateSoA, k: float, damping: float):
+def compute_forces_vectorized(state: SimulationStateSoA, k: float, damping: float):
     # Calcul vectorisé SIMD sur tableaux contigus en mémoire sans boucle Python
     dx = np.diff(state.pos_x, prepend=0.0)
     state.acc_x[:] = -k * dx - damping * state.vel_x`,
@@ -255,16 +282,16 @@ def compute_forces_vectorized(state: TsunamiStateSoA, k: float, damping: float):
                 type: "steps",
                 steps: [
                     {
-                        title: "1. Profiling avec cProfile",
+                        title: "1. Profilage avec cProfile",
                         desc: "Identification des goulots d'étranglement liés aux instanciations d'objets Python et aux boucles d'intégration.",
                     },
                     {
-                        title: "2. Refonte Data-Oriented (AoS -> SoA)",
+                        title: "2. Refonte Data-Oriented (AoS → SoA)",
                         desc: "Réorganisation des données en tableaux contigus NumPy pour exploiter le cache CPU et la vectorisation SIMD.",
                     },
                     {
                         title: "3. Échantillonnage adaptatif & SciPy",
-                        desc: "Résolution des équations différentielles de mouvement via solve_ivp avec un pas de temps adaptatif descendant jusqu'à 50 µs sur les pics.",
+                        desc: "Résolution d'équations différentielles via SciPy (solve_ivp) couplée à un échantillonnage temporel adaptatif sur les phases critiques.",
                     },
                 ],
             },
@@ -463,8 +490,8 @@ impl BeloteEnv {
                 tabTitle: "Console d'entraînement",
                 type: "terminal",
                 content: `$ maturin develop --release
-📦 Built wheel for abi3 Python ≥ 3.10
-🛠 Installed rl_belote-0.1.0
+[maturin] Built wheel for abi3 Python >= 3.10
+[maturin] Installed rl_belote-0.1.0
 $ python train_agent.py
 [Rust Env] Simulation haute fréquence active
 [Phase Jeu] Bootstrapping via heuristique pour stabiliser l'enchère
@@ -548,63 +575,64 @@ $ python train_agent.py
         ],
     },
     {
-        id: "streaming-nosql",
-        title: "Streaming vidéo — Architecture NoSQL | Universitaire",
-        cleanTitle: "Plateforme de streaming vidéo — Architecture NoSQL",
+        id: "gestion-projets-nosql",
+        title: "Plateforme collaborative de gestion de projets (NoSQL) | Universitaire",
+        cleanTitle: "Plateforme collaborative de gestion de projets (NoSQL)",
         type: "Universitaire",
         startYear: 2026,
         endYear: 2027,
-        yearDisplay: "Fin 2026 – Début 2027",
-        kind: "Module R5.10 NoSQL — En cours",
+        yearDisplay: "2026 – 2027",
+        kind: "Projet académique (équipe de 14) — Développeur API",
         status: "En cours",
         shortDesc:
-            "Conception d'architecture NoSQL polyglotte réalisée (MongoDB, Cassandra, Redis, Neo4j, Elasticsearch) pour une plateforme mondiale de streaming ; prototype web React/Tailwind en cours de réalisation.",
-        categoryTag: "NoSQL / Distribué",
-        tags: ["NoSQL", "MongoDB", "Cassandra", "Redis", "Neo4j", "React", "Tailwind CSS"],
-        context: "Projet académique (Module R5.10 NoSQL) — Dossier d'architecture terminé, prototype web en cours de réalisation (avant février 2027)",
-        visibilityLabel: "En cours de développement",
+            "Plateforme web collaborative de gestion de projets sur architecture NoSQL hybride (MongoDB + seconde base NoSQL). Conception et développement de l'API REST (Node.js / Express.js), requêtes NoSQL complexes et documentation API.",
+        categoryTag: "Node.js / NoSQL",
+        tags: ["Node.js", "Express.js", "API REST", "MongoDB", "NoSQL", "JWT", "React"],
+        context:
+            "Projet académique (équipe de 14 étudiants) — Rôle : Développeur API (2026 – 2027, en cours)",
+        visibilityLabel: "Code privé (en cours)",
         fullDescription:
-            "Conception de l'architecture de données NoSQL d'une plateforme de streaming vidéo à dimension mondiale (plusieurs millions de comptes, dizaines de milliers de connexions simultanées et millions d'événements d'historique par jour). Le dossier d'architecture est terminé et un prototype web fonctionnel (React, Tailwind CSS) est en cours de réalisation.",
+            "Développement d'une plateforme web collaborative de gestion de projets (authentification JWT et rôles, gestion des projets/tâches, commentaires, tableau de bord, notifications/dépendances) reposant sur une architecture NoSQL hybride (MongoDB + seconde base NoSQL dédiée). Je suis en charge de la conception et du développement de l'API REST (Node.js / Express.js), des requêtes NoSQL complexes et de la documentation API en coordination avec les pôles BDD, sécurité et front-end React.",
         technicalDetails: [
-            "Architecture réalisée : persistance polyglotte adaptée aux volumétries — MongoDB (comptes et catalogue), Apache Cassandra (historique et événements à fort débit), Redis (sessions, cache et reprise de lecture), Neo4j (recommandations par graphe) et Elasticsearch.",
-            "Architecture réalisée : stratégies de partitionnement (répartition géographique, consistent hashing, clés par utilisateur), réplication multi-datacenter (RF = 3, Replica Set) et arbitrages CAP par fonctionnalité (CP pour comptes/favoris, AP pour catalogue/lecture/recommandations).",
-            "En cours de réalisation : développement d'un prototype web (React, Tailwind CSS) couvrant la gestion des utilisateurs, le catalogue, l'historique et une fonctionnalité avancée (prévu avant février 2027).",
+            "Conception et développement de l'API REST (Node.js / Express.js) couvrant l'authentification JWT avec gestion des rôles, les projets, tâches, commentaires, tableau de bord et notifications/dépendances.",
+            "Écriture de requêtes NoSQL complexes (pipelines d'agrégation, filtrage multi-critères) sur une architecture NoSQL hybride associant MongoDB et une seconde base NoSQL dédiée.",
+            "Rédaction et maintien de la documentation API en coordination étroite avec les pôles base de données, sécurité et front-end React au sein d'une équipe de 14 étudiants.",
         ],
         views: [
             {
-                tabTitle: "Persistance polyglotte (Réalisé)",
+                tabTitle: "Architecture & Pôles (En cours)",
                 type: "steps",
                 steps: [
                     {
-                        title: "MongoDB — Comptes & Catalogue",
-                        desc: "Stockage documentaire des profils et métadonnées hétérogènes avec Replica Set et cohérence forte (CP) sur les comptes/favoris.",
+                        title: "API REST — Node.js / Express.js",
+                        desc: "Conception des routes, contrôleurs, middlewares d'authentification JWT / RBAC et contrats d'API documentés pour le front-end React.",
                     },
                     {
-                        title: "Apache Cassandra — Historique & Événements",
-                        desc: "Ingestion à fort débit d'écriture avec consistent hashing et réplication multi-datacenter (RF = 3, priorité AP).",
+                        title: "Architecture NoSQL hybride",
+                        desc: "Stockage documentaire sous MongoDB (projets, tâches, commentaires) couplé à une seconde base NoSQL dédiée aux notifications et dépendances.",
                     },
                     {
-                        title: "Redis & Neo4j & Elasticsearch",
-                        desc: "Latence milliseconde pour les sessions et la reprise de lecture (Redis), recommandations par graphe (Neo4j) et recherche catalogue (Elasticsearch).",
-                    },
-                    {
-                        title: "En cours — Prototype web React / Tailwind CSS",
-                        desc: "Implémentation en cours de réalisation avant février 2027 (non encore déployé).",
+                        title: "Coordination d'équipe (14 étudiants)",
+                        desc: "Synchronisation continue avec les pôles BDD, sécurité et front-end React autour des schémas de données et de la documentation API.",
                     },
                 ],
             },
             {
-                tabTitle: "Arbitrages CAP & Sharding",
-                type: "terminal",
-                content: `[Architecture R5.10 - Dossier terminé]
-- Comptes & Favoris  -> CP (Cohérence forte, MongoDB Replica Set)
-- Catalogue & Search -> AP (Disponibilité prioritaire, Elasticsearch / MongoDB)
-- Historique events  -> AP (Cassandra, RF=3, Consistent Hashing)
-- Sessions & Reprise -> Redis (Cache en mémoire, latence < 1 ms)
-- Recommandations    -> Neo4j (Graphe relationnel, cohérence éventuelle)
-
-[Statut Prototype Web : EN COURS]
-- Stack prévue : React + Tailwind CSS (avant février 2027)`,
+                tabTitle: "Extrait API Express & JWT",
+                type: "code",
+                content: `router.get(
+  "/projects/:projectId/dashboard",
+  authenticateJWT,
+  requireRole(["ADMIN", "MEMBER"]),
+  async (req, res, next) => {
+    try {
+      const stats = await projectService.getAggregatedDashboard(req.params.projectId);
+      res.status(200).json(stats);
+    } catch (err) {
+      next(err);
+    }
+  }
+);`,
             },
         ],
     },
@@ -682,18 +710,31 @@ export const projectTypes = [
     ...Array.from(new Set(projects.map((p) => p.type))),
 ];
 
-export const allProjectYears: number[] = Array.from(
-    new Set(
-        projects.flatMap((p) => {
-            const end = p.endYear ?? p.startYear;
-            const years: number[] = [];
-            for (let y = p.startYear; y <= end; y++) {
-                years.push(y);
-            }
-            return years;
-        })
-    )
-).sort((a, b) => b - a);
+export function getProjectYears(project: Project): number[] {
+    if (project.years && project.years.length > 0) {
+        return Array.from(new Set(project.years)).sort((a, b) => b - a);
+    }
+    const end = project.endYear ?? project.startYear;
+    const years: number[] = [];
+    for (let y = project.startYear; y <= end; y++) {
+        years.push(y);
+    }
+    return years;
+}
+
+export type YearWithCount = {
+    year: number;
+    count: number;
+};
+
+export const allProjectYears: YearWithCount[] = Array.from(
+    new Set(projects.flatMap((p) => getProjectYears(p)))
+)
+    .sort((a, b) => b - a)
+    .map((year) => ({
+        year,
+        count: projects.filter((p) => getProjectYears(p).includes(year)).length,
+    }));
 
 export type TechWithCount = {
     name: string;
@@ -721,7 +762,7 @@ export const techColumns: TechColumn[] = [
             },
             {
                 name: "Python",
-                desc: "R&D calcul scientifique (TSUNAMI), scripts et IA",
+                desc: "Calcul scientifique, simulation physique, scripts et IA",
                 filterTag: "Python",
                 count: "Stage + IA",
             },
@@ -743,8 +784,8 @@ export const techColumns: TechColumn[] = [
                 count: "1 projet",
             },
             {
-                name: "React & Tailwind CSS",
-                desc: "Prototype web en cours (plateforme streaming NoSQL)",
+                name: "React",
+                desc: "Front-end collaboratif (coordination API sur projet NoSQL)",
                 filterTag: "React",
                 count: "En cours",
             },
@@ -773,7 +814,7 @@ export const techColumns: TechColumn[] = [
             },
             {
                 name: "MongoDB & NoSQL",
-                desc: "Cassandra, Redis, Neo4j, Elasticsearch (CAP, sharding)",
+                desc: "Architecture NoSQL hybride et requêtes complexes (projet en cours)",
                 filterTag: "NoSQL",
                 count: "En cours",
             },
@@ -847,8 +888,8 @@ export const learning: LearningConfig = {
     label: "En cours & Veille technique :",
     items: [
         {
-            tech: "Architecture NoSQL & React/Tailwind",
-            note: "Prototype streaming en cours (Module R5.10)",
+            tech: "API REST Node.js / Express & NoSQL",
+            note: "Plateforme collaborative de gestion de projets (équipe de 14)",
         },
         {
             tech: "NixOS / IaC",
@@ -858,94 +899,209 @@ export const learning: LearningConfig = {
 };
 
 /* =================================================================
-   ARTICLES DE BLOG
+   ARTICLES DE BLOG (RETOURS D'EXPÉRIENCE TECHNIQUES)
 ================================================================== */
 export const blogPosts: BlogPost[] = [
     {
-        id: "blog-tsunami-perf",
-        date: "Juin 2026",
+        id: "rl-belote",
+        date: "28 nov. 2026",
         year: 2026,
-        timestamp: new Date("2026-06-01").getTime(),
-        readTime: "6 min de lecture",
-        title: "Comment j'ai divisé par 150 le temps d'exécution d'un simulateur en Python",
+        timestamp: new Date("2026-09-15").getTime(),
+        readTime: "2 min de lecture",
+        title: "Entraîner une IA à la Belote par Reinforcement Learning : Rust, PyTorch et amorçage heuristique",
         summary:
-            "Retour sur mon stage R&D chez APEX Solutions : profiling avec cProfile, passage d'une architecture AoS à SoA avec NumPy et vectorisation SIMD.",
-        tags: ["Python", "NumPy", "Performance", "Data-Oriented Design"],
+            "Comment coupler un moteur de jeu en Rust avec PyTorch via Maturin, et casser une boucle de blocage entre la phase d'enchères et la phase de jeu lors de l'entraînement.",
+        tags: ["Rust", "Python", "PyTorch", "Maturin", "Reinforcement Learning"],
+        project: "Reinforcement Learning — Belote",
+        projectId: "rl-belote",
         content: `
-            <p class="text-text-light leading-relaxed mb-4">
-                Lors de mon stage de 10 semaines chez APEX Solutions (avril – juin 2026), j'ai conçu le MVP du simulateur physique <strong>TSUNAMI</strong> en Python à partir de publications scientifiques en anglais. La première version fonctionnelle mettait plus de 2,7 secondes par exécution, ce qui était trop lent pour des analyses itératives.
+            <h2>Contexte</h2>
+            <p>
+                L'objectif de ce projet personnel était de créer une intelligence artificielle capable d'apprendre de manière autonome à jouer à la <strong>Belote</strong> par apprentissage par renforcement (<em>Reinforcement Learning</em>).
             </p>
-            <h4 class="text-base font-semibold text-text-main mt-6 mb-2">1. Mesurer avant d'optimiser avec cProfile</h4>
-            <p class="text-text-light leading-relaxed mb-4">
-                En profilant l'exécution avec <code>cProfile</code>, j'ai constaté que la majorité du temps CPU était perdue dans l'itération sur des listes d'objets Python (format <em>Array of Structures</em> — AoS) et dans les appels répétés lors de la résolution des équations du mouvement avec SciPy (<code>solve_ivp</code>).
+            <p>
+                La Belote présente deux difficultés majeures pour du RL : le besoin de simuler un très grand nombre de parties rapidement, et le fait que le jeu se découpe en <strong>deux phases interdépendantes</strong> — la phase d'<strong>enchères</strong> (choisir de prendre ou passer) et la phase de <strong>jeu de la carte</strong>.
             </p>
-            <h4 class="text-base font-semibold text-text-main mt-6 mb-2">2. Refonte en Data-Oriented Design (SoA) et SIMD</h4>
-            <p class="text-text-light leading-relaxed mb-4">
-                En réorganisant les données en <em>Structure of Arrays</em> (SoA) directement dans des tableaux contigus NumPy, tous les calculs vectoriels ont pu être délégués aux instructions SIMD en C sous-jacentes. Couplé à un échantillonnage temporel adaptatif (jusqu'à 50 µs de précision uniquement sur les pics), le temps moyen d'exécution est tombé à <strong>0,018 seconde</strong>, soit un facteur 150.
+
+            <h2>1. Architecture hybride : Rust pour la vitesse, Python pour l'IA</h2>
+            <p>
+                L'écosystème IA gravite autour de <strong>Python</strong> et <strong>PyTorch</strong>, mais exécuter des millions de tours de jeu dans un moteur pur Python devient rapidement un frein à l'entraînement.
+            </p>
+            <p>
+                J'ai donc séparé le projet en deux briques :
+            </p>
+            <ul>
+                <li><strong>Moteur de règles en Rust :</strong> gestion du paquet, distribution, règles légales de pose, comptage des points et simulation rapide des parties.</li>
+                <li><strong>Pont natif avec <code>Maturin</code> (PyO3) :</strong> compilation du moteur Rust en module Python natif directement importable dans la boucle d'entraînement <strong>PyTorch</strong>.</li>
+            </ul>
+            <p>
+                Cette architecture permet de combiner les performances mémoire et CPU de Rust pour la simulation avec la souplesse de PyTorch pour l'entraînement des modèles.
+            </p>
+
+            <h2>2. Le vrai blocage : le cercle vicieux entre enchères et jeu</h2>
+            <p>
+                Le problème le plus intéressant n'a pas été technique au sens du code, mais lié à la dynamique d'apprentissage.
+            </p>
+            <p>
+                Dans une partie de Belote, la récompense finale dépend de la capacité à réaliser son contrat. Au démarrage de l'entraînement, deux modèles encore naïfs se sabotent mutuellement :
+            </p>
+            <ol>
+                <li>Le modèle de <strong>jeu</strong> joue mal et fait chuter des contrats pourtant gagnables, ce qui envoie un signal négatif au modèle d'<strong>enchères</strong>.</li>
+                <li>En retour, le modèle d'<strong>enchères</strong> apprend des décisions incohérentes (ou prend de mauvais contrats), ce qui empêche le modèle de <strong>jeu</strong> de recevoir des situations pertinentes et de progresser.</li>
+            </ol>
+            <p>
+                Les deux modèles se pénalisaient en boucle, empêchant toute convergence satisfaisante.
+            </p>
+
+            <h2>3. Solution : l'amorçage par un modèle heuristique</h2>
+            <p>
+                Pour briser cette dépendance circulaire, j'ai découplé le début de l'apprentissage en introduisant un <strong>modèle heuristique</strong> pour la phase de jeu :
+            </p>
+            <ul>
+                <li>Dans un premier temps, l'heuristique fournit un comportement de jeu stable et cohérent, ce qui permet au modèle d'<strong>enchères</strong> d'évaluer correctement la valeur d'une main sans être pénalisé par un jeu aléatoire.</li>
+                <li>Une fois cette base stabilisée, l'entraînement complet permet aux deux modèles d'apprendre ensemble à jouer correctement.</li>
+            </ul>
+
+            <h2>Bilan</h2>
+            <p>
+                Ce projet m'a appris deux choses complémentaires : d'une part, la simplicité avec laquelle <strong>Rust</strong> peut accélérer un pipeline <strong>Python/PyTorch</strong> via <code>Maturin</code> ; d'autre part, qu'en <em>Reinforcement Learning</em>, la qualité du protocole d'entraînement et du découpage du problème compte autant que l'architecture du modèle lui-même.
             </p>
         `,
     },
     {
-        id: "blog-rust-pytorch-maturin",
-        date: "Mai 2026",
+        id: "python-dod-numpy",
+        date: "28 nov. 2026",
         year: 2026,
-        timestamp: new Date("2026-05-01").getTime(),
-        readTime: "5 min de lecture",
-        title: "Relier Rust et PyTorch avec Maturin pour entraîner une IA à la Belote",
+        timestamp: new Date("2026-07-01").getTime(),
+        readTime: "2 min de lecture",
+        title: "Optimiser le calcul scientifique en Python : profilage cProfile et Data-Oriented Design (AoS → SoA) avec NumPy et SciPy",
         summary:
-            "Pourquoi coder l'environnement de jeu en Rust permet d'éliminer le goulot d'étranglement CPU pendant un entraînement par renforcement.",
-        tags: ["Rust", "Python", "PyTorch", "Maturin"],
+            "Guide pédagogique sur le profilage de la pile d'appels avec cProfile et la transition d'une architecture orientée objet (AoS) vers un modèle Data-Oriented Design (SoA) vectorisé avec NumPy et SciPy.",
+        tags: ["Python", "NumPy", "SciPy", "Data-Oriented Design", "Performance"],
         content: `
-            <p class="text-text-light leading-relaxed mb-4">
-                En apprentissage par renforcement, l'entraînement d'un agent nécessite de simuler des millions de parties. Si le réseau de neurones tourne sur GPU avec PyTorch, la logique des règles de la Belote, elle, s'exécute sur le processeur.
+            <h2>Pourquoi un code de simulation Python devient vite lent</h2>
+            <p>
+                Lorsqu'on développe un simulateur numérique ou un outil de calcul scientifique en <strong>Python</strong>, l'approche naturelle consiste souvent à modéliser chaque entité ou état par un objet. Cette écriture facilite le prototypage, mais atteint rapidement ses limites dès que le nombre d'itérations ou de pas de temps augmente.
             </p>
-            <h4 class="text-base font-semibold text-text-main mt-6 mb-2">Le meilleur des deux mondes</h4>
-            <p class="text-text-light leading-relaxed mb-4">
-                Avec <strong>Maturin</strong> (et PyO3), j'ai écrit toute la machine à états de la Belote en Rust tout en l'important en une ligne dans mon script Python comme une librairie native. On conserve ainsi la souplesse de PyTorch pour l'entraînement et la vitesse brute de Rust pour les simulations.
+            <p>
+                L'enjeu devient alors d'optimiser le temps de calcul sans sacrifier la précision numérique sur les phases critiques de la simulation.
+            </p>
+
+            <h2>1. Mesurer avant d'optimiser avec <code>cProfile</code></h2>
+            <p>
+                Avant toute refonte architecturale, l'analyse de la pile d'appels avec <code>cProfile</code> permet de localiser objectivement où le temps CPU est consommé :
+            </p>
+            <ul>
+                <li>Les boucles Python itérant sur des objets individuels génèrent un fort surcoût lié à l'interpréteur et au typage dynamique.</li>
+                <li>Les accès mémoire dispersés (<em>pointer chasing</em>) dégradent l'utilisation du cache CPU et empêchent d'exploiter les routines compilées de <strong>NumPy</strong>.</li>
+                <li>Un pas de temps uniforme impose un compromis défavorable entre une exécution lente (pas très fin sur toute la durée) et une précision insuffisante sur les transitions rapides.</li>
+            </ul>
+
+            <h2>2. Passer d'une architecture AoS au Data-Oriented Design (SoA)</h2>
+            <p>
+                Le levier d'optimisation le plus structurant consiste à repenser l'organisation des données en mémoire en adoptant un paradigme <strong>Data-Oriented Design (DoD)</strong> :
+            </p>
+            <ul>
+                <li><strong>Avant (Array of Structures — AoS) :</strong> chaque entité ou état de calcul est encapsulé dans un objet distinct, ce qui fragmente les données en mémoire et impose des boucles côté interpréteur Python.</li>
+                <li><strong>Après (Structure of Arrays — SoA) :</strong> les champs homogènes sont regroupés dans des tableaux contigus sous <strong>NumPy</strong>.</li>
+            </ul>
+            <p>
+                Cette disposition contiguë améliore la localité du cache CPU et ouvre la voie à la <strong>vectorisation (SIMD)</strong> : les opérations arithmétiques critiques sont exécutées en bloc par les routines compilées en C de NumPy plutôt qu'élément par élément en Python.
+            </p>
+
+            <h2>3. Échantillonnage temporel adaptatif et solveurs SciPy</h2>
+            <p>
+                Pour concilier vitesse d'exécution et précision numérique, deux approches complètent efficacement la vectorisation :
+            </p>
+            <ul>
+                <li><strong>Échantillonnage temporel adaptatif :</strong> au lieu d'appliquer une résolution maximale sur toute la durée simulée, le pas de temps se resserre dynamiquement sur les phases critiques et reste plus large sur les régimes stationnaires.</li>
+                <li><strong>Solveurs numériques avec SciPy :</strong> l'intégration des équations différentielles s'appuie sur les solveurs éprouvés de <code>SciPy</code> (comme <code>solve_ivp</code>), qui gèrent automatiquement le contrôle d'erreur et l'adaptation du pas.</li>
+            </ul>
+
+            <h2>Enseignements clés</h2>
+            <p>
+                La combinaison du profilage avec <code>cProfile</code>, d'un refactoring mémoire vers le <strong>SoA</strong> avec <strong>NumPy</strong> et de l'utilisation des solveurs <strong>SciPy</strong> permet de réduire significativement les temps d'exécution tout en conservant un code lisible et fiable.
+            </p>
+            <p>
+                En ingénierie logicielle orientée performance, les gains majeurs proviennent rarement de micro-optimisations syntaxiques, mais presque toujours de la manière dont les données sont structurées en mémoire et de la mesure rigoureuse des goulots d'étranglement.
             </p>
         `,
     },
     {
-        id: "blog-cpu-emulateur",
-        date: "Mars 2026",
-        year: 2026,
-        timestamp: new Date("2026-03-01").getTime(),
-        readTime: "5 min de lecture",
-        title: "Concevoir un émulateur de processeur 8-bit et son assembleur en C++17",
+        id: "flapu2engine",
+        date: "28 nov 2025",
+        year: 2025,
+        timestamp: new Date("2025-08-01").getTime(),
+        readTime: "3 min de lecture",
+        title: "Concevoir un émulateur de CPU 8-bit avec interruptions et débogueur en C++17",
         summary:
-            "Retour sur FlaPU2Engine : table de vecteurs d'interruptions, ports d'E/S, préprocesseur assembleur et débogueur temps réel sous ImGui.",
-        tags: ["C++17", "xmake", "ImGui", "GoogleTest"],
+            "Comment j'ai conçu FlaPU2Engine, un émulateur de processeur 8-bit exécutant un langage d'assemblage sur-mesure, avec 23 ports d'E/S, une table d'interruptions et une interface de débogage temps réel.",
+        tags: ["C++17", "Architecture système", "ImGui", "xmake", "GoogleTest"],
+        project: "FlaPU2Engine",
+        projectId: "flapu2engine",
         content: `
-            <p class="text-text-light leading-relaxed mb-4">
-                Concevoir un processeur virtuel 8-bit complet en C++17 oblige à maîtriser chaque détail du cycle Fetch-Decode-Execute, de la pile d'appels et de la gestion des interruptions matérielles et logicielles.
+            <h2>Contexte</h2>
+            <p>
+                <strong>FlaPU2Engine</strong> est mon premier projet en <strong>C++17</strong>. L'objectif était de comprendre concrètement le fonctionnement interne d'un processeur en implémentant de zéro un émulateur capable d'exécuter un langage d'assemblage conçu sur-mesure (basé sur ma propre ISA).
             </p>
-            <h4 class="text-base font-semibold text-text-main mt-6 mb-2">Fiabilité et observabilité</h4>
-            <p class="text-text-light leading-relaxed">
-                Avec <strong>FlaPU2Engine</strong> (compilé avec <code>xmake</code> sous Windows et Arch Linux), j'ai implémenté une IVT de 255 entrées avec masquage automatique, 23 ports d'E/S, un préprocesseur assembleur testé sous <code>GoogleTest</code> et un débogueur temps réel sous <code>ImGui</code>.
+            <p>
+                L'architecture virtuelle repose sur un CPU <strong>8-bit</strong> doté de <strong>16 registres</strong> (dont <code>r0</code>, un registre nul éternel valant toujours <code>0</code> quelle que soit la valeur qu'on tente d'y écrire) et d'une mémoire configurable pouvant dépasser <strong>65 Mo</strong>.
             </p>
-        `,
-    },
-    {
-        id: "blog-workflow-arch-hyprland-neovim",
-        date: "Janvier 2026",
-        year: 2026,
-        timestamp: new Date("2026-01-01").getTime(),
-        readTime: "4 min de lecture",
-        title: "Mon environnement de développement : Arch Linux, Hyprland et Neovim",
-        summary:
-            "Organisation de mon poste de travail au quotidien pour naviguer rapidement entre mes projets backend, mes terminaux et mon éditeur.",
-        tags: ["Arch Linux", "Hyprland", "Neovim", "Workflow"],
-        content: `
-            <p class="text-text-light leading-relaxed mb-4">
-                Au quotidien, je travaille sous <strong>Arch Linux</strong> avec le compositeur Wayland en pavage (tiling) <strong>Hyprland</strong>, et j'utilise <strong>CachyOS (KDE Plasma)</strong> sur ma partition dédiée au jeu.
+
+            <h2>1. Un langage d'assemblage complet avec préprocesseur</h2>
+            <p>
+                Pour pouvoir écrire des programmes lisibles (Fibonacci, division, multiplication, dessin interactif au clavier), j'ai intégré une étape de prétraitement avant l'exécution :
             </p>
-            <h4 class="text-base font-semibold text-text-main mt-6 mb-2">Tout au clavier avec Neovim</h4>
-            <p class="text-text-light leading-relaxed">
-                Associé à Neovim configuré avec les serveurs LSP (Java, Rust, C++, Python, Vue), le tiling window manager permet de passer instantanément du code source aux conteneurs Docker et aux tests sans jamais quitter le clavier.
+            <ul>
+                <li><strong>Macros <code>define</code> :</strong> résolues via une table de hachage (<code>unordered_map</code>) lors du prétraitement.</li>
+                <li><strong>Labels (<code>.nom_label</code>) :</strong> résolus en adresses de saut pour structurer des boucles et des fonctions (<code>CAL</code> / <code>RET</code>).</li>
+                <li><strong>Résolution des ports :</strong> les noms lisibles des périphériques (<code>write_char</code>, <code>draw_rect</code>, <code>keyboard_input</code>) sont traduits en identifiants numériques (<code>p0</code> à <code>p22</code>).</li>
+            </ul>
+
+            <h2>2. Gérer 23 périphériques I/O sur un CPU 8-bit</h2>
+            <p>
+                Un processeur 8-bit manipule nativement des valeurs entre <code>0</code> et <code>255</code>, mais l'émulateur devait piloter des périphériques plus riches : un écran <strong>1280×720</strong> en RGB, un afficheur numérique 16 bits, un afficheur texte de 20 caractères, un générateur aléatoire, une file d'entrées clavier et un timer périodique.
+            </p>
+            <p>
+                L'interaction passe par deux instructions dédiées — <code>PLD</code> (lecture d'un port vers un registre) et <code>PST</code> (écriture vers un port ou déclenchement d'une action) — avec deux choix clés :
+            </p>
+            <ul>
+                <li><strong>Passage multi-registres :</strong> pour dépasser la limite 8 bits (coordonnées 16 bits, couleurs RGB ou durée du timer), un port accepte plusieurs registres combinés (par exemple <code>PST pixel_color [r1:r2:r3]</code> ou <code>PST input_timer_ms [r5:r6]</code>).</li>
+                <li><strong>Double buffering logique :</strong> l'écriture de pixels, de rectangles ou de caractères s'effectue d'abord dans un tampon interne ; l'affichage n'est mis à jour qu'au déclenchement explicite du port <code>print_screen</code> / <code>print_chars</code>.</li>
+            </ul>
+
+            <h2>3. Table de vecteurs d'interruptions (IVT) et non-réentrance</h2>
+            <p>
+                La gestion des interruptions a été l'un des aspects les plus formateurs du projet. Le moteur dispose d'une <strong>Interrupt Vector Table (IVT)</strong> de <strong>255 entrées</strong>, associant chaque code d'interruption à l'adresse de sa routine (<code>ISR</code>) via l'instruction <code>IST</code>.
+            </p>
+            <p>
+                Le code <code>0</code> est réservé au <strong>timer périodique</strong> (déclenché par défaut toutes les 1000 ms, configurable par programme). Pour éviter qu'une interruption n'en interrompe une autre et ne corrompe l'état d'exécution :
+            </p>
+            <ul>
+                <li>L'instruction <code>INT</code> empile l'adresse de retour et <strong>désactive automatiquement le flag d'interruptions</strong>.</li>
+                <li>Tant que ce flag est désactivé, toute nouvelle interruption (y compris le timer) est ignorée.</li>
+                <li>L'instruction de retour <code>IRT</code> dépile l'adresse comme un <code>RET</code> classique tout en <strong>réactivant</strong> le flag d'interruptions.</li>
+            </ul>
+
+            <h2>4. Débogage visuel, tests unitaires et portabilité</h2>
+            <p>
+                Déboguer un programme assembleur uniquement dans un terminal devient vite pénible. J'ai donc intégré une interface <strong>ImGui</strong> qui expose en temps réel les registres, la mémoire, le compteur ordinal, les flags, le nombre d'instructions exécutées, le contrôle de la fréquence d'horloge (Run / Pause / Stop) ainsi que les écrans virtuels.
+            </p>
+            <p>
+                Côté outillage, le projet utilise <strong><code>xmake</code></strong> pour gérer automatiquement les dépendances (<code>ImGui</code>, <code>nlohmann_json</code>, <code>tinyfiledialogs</code>), <strong><code>GoogleTest</code> (<code>gtest</code>)</strong> pour valider le comportement du moteur par tests unitaires, et a été compilé et testé sur deux environnements distincts : <strong>MSVC sous Windows</strong> et <strong>GCC sous Arch Linux</strong>.
+            </p>
+
+            <h2>Ce que ce projet m'a apporté</h2>
+            <p>
+                Concevoir un émulateur de bout en bout m'a donné une compréhension tangible du lien entre matériel et logiciel (pile d'appels, registres, interruptions, entrées/sorties) tout en m'imposant de structurer un projet C++17 propre, testable et portable dès mes débuts dans le langage.
             </p>
         `,
     },
 ];
+
+export function getArticleByProjectId(projectId: string): BlogPost | undefined {
+    return blogPosts.find((post) => post.projectId === projectId);
+}
 
 // Détermination dynamique automatique des années de blog disponibles
 export const allBlogYears: number[] = Array.from(

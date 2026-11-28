@@ -2,14 +2,14 @@
 import { profile, navItems } from "../data/portfolio";
 ---
 
-<header class="fixed top-0 left-0 right-0 z-40 h-14 bg-header-bg backdrop-blur-md border-b border-border-header transition-colors">
-    <div class="max-w-6xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between">
-        <a href="#presentation" class="text-sm font-semibold tracking-tight text-text-main hover:opacity-80 transition-opacity">
+<header class="fixed top-0 left-0 right-0 z-40 h-16 bg-header-bg backdrop-blur-md border-b border-border-subtle transition-colors">
+    <div class="max-w-6xl mx-auto h-full px-6 sm:px-8 flex items-center justify-between gap-4">
+        <a href="#presentation" class="text-base font-semibold text-text-primary hover:opacity-80 transition-opacity shrink-0">
             {profile.name}
         </a>
 
-        <div class="flex items-center gap-3 sm:gap-6">
-            <nav class="flex items-center gap-3.5 sm:gap-6 text-xs sm:text-sm">
+        <div class="flex items-center gap-4 sm:gap-6 h-full">
+            <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-6 h-full text-sm">
                 {navItems.map((item, index) => (
                     <a
                         href={`#${item.id}`}
@@ -21,31 +21,65 @@ import { profile, navItems } from "../data/portfolio";
                 ))}
             </nav>
 
-            <!-- Bouton bascule de thème clair / sombre -->
-            <button
-                id="themeToggleBtn"
-                type="button"
-                aria-label="Basculer entre mode sombre et mode clair"
-                title="Basculer entre mode sombre et mode clair"
-                class="p-1.5 rounded-md text-text-muted hover:text-text-main hover:bg-surface border border-border-subtle hover:border-border-hover transition-colors cursor-pointer flex items-center justify-center shrink-0"
-            >
-                <!-- Soleil (affiché en mode sombre pour passer au clair) -->
-                <svg class="theme-sun-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                </svg>
-                <!-- Lune (affichée en mode clair pour passer au sombre) -->
-                <svg class="theme-moon-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-            </button>
+            <div class="flex items-center gap-2">
+                <!-- Bascule de thème clair / sombre -->
+                <button
+                    id="themeToggleBtn"
+                    type="button"
+                    aria-label="Basculer entre mode sombre et mode clair"
+                    title="Basculer entre mode sombre et mode clair"
+                    class="w-9 h-9 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-raised border border-border-subtle hover:border-border-hover transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                >
+                    <svg class="theme-sun-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                    <svg class="theme-moon-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+
+                <!-- Bouton menu mobile -->
+                <button
+                    id="mobileMenuBtn"
+                    type="button"
+                    aria-label="Ouvrir le menu de navigation"
+                    aria-expanded="false"
+                    aria-controls="mobileNavMenu"
+                    class="md:hidden w-9 h-9 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-raised border border-border-subtle hover:border-border-hover transition-colors cursor-pointer flex items-center justify-center shrink-0"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" x2="20" y1="8" y2="8"></line>
+                        <line x1="4" x2="20" y1="16" y2="16"></line>
+                    </svg>
+                </button>
+            </div>
         </div>
     </div>
+
+    <!-- Menu mobile déroulant -->
+    <nav
+        id="mobileNavMenu"
+        aria-label="Navigation mobile"
+        class="hidden md:hidden absolute top-16 left-0 right-0 bg-surface border-b border-border-subtle px-6 py-4 floating-panel"
+    >
+        <div class="flex flex-col gap-1">
+            {navItems.map((item) => (
+                <a
+                    href={`#${item.id}`}
+                    data-mobile-target={item.id}
+                    class="mobile-nav-link h-10 px-3 rounded-lg flex items-center text-sm text-text-secondary hover:text-text-primary hover:bg-surface-raised transition-colors"
+                >
+                    {item.label}
+                </a>
+            ))}
+        </div>
+    </nav>
 </header>

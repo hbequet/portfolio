@@ -1,100 +1,107 @@
 ---
-import { educationList, experienceHighlight, profileExtras } from "../data/portfolio";
+import { educationList, experienceHighlight, profileExtras, projects } from "../data/portfolio";
 ---
 
-<section id="formations" class="snap-section pt-14">
-    <div class="max-w-6xl w-full mx-auto px-5 sm:px-8 py-5 flex-1 flex flex-col justify-between overflow-hidden">
+<section id="formations" class="snap-section pt-16">
+    <div class="max-w-6xl w-full mx-auto px-6 sm:px-8 py-6 flex-1 flex flex-col justify-between overflow-hidden">
 
         <!-- En-tête de section -->
         <div class="shrink-0 space-y-1">
-            <h2 class="text-2xl sm:text-3xl font-bold text-text-main">Parcours, Formations &amp; Expérience</h2>
-            <p class="text-xs sm:text-sm text-text-muted">
-                Formation académique, expérience en R&amp;D chez {experienceHighlight.company} et profil personnel.
+            <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-text-primary">
+                Parcours et expérience
+            </h2>
+            <p class="text-sm text-text-secondary">
+                Formation à l'IUT de Limoges, stage R&amp;D chez {experienceHighlight.company} et profil
             </p>
         </div>
 
-        <!-- Contenu principal scrollable si besoin sur petits écrans -->
-        <div class="my-auto overflow-y-auto inner-scroll max-h-[66vh] py-1 pr-1 space-y-3.5">
+        <!-- Contenu principal -->
+        <div class="my-auto overflow-y-auto inner-scroll max-h-[68vh] py-1 pr-1 space-y-4">
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-                <!-- COLONNE GAUCHE : Expérience Professionnelle (7 cols) -->
-                <div class="lg:col-span-7 clean-card p-5 flex flex-col justify-between gap-4 border-accent-green/30">
-                    <div class="space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2.5">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold tracking-wider bg-surface-hover border border-border-subtle text-text-light">
-                                    Expérience Pro
+                <!-- COLONNE GAUCHE : Expérience R&D (7 cols) -->
+                <div class="lg:col-span-7 surface-card p-6 flex flex-col justify-between gap-4">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-divider">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-mono text-accent font-medium">
+                                    Expérience pro
                                 </span>
-                                <span class="text-xs font-mono text-text-dim">
-                                    {experienceHighlight.period} ({experienceHighlight.duration})
+                                <span class="text-xs font-mono text-text-muted tabular-nums">
+                                    {experienceHighlight.period} · {experienceHighlight.duration}
                                 </span>
                             </div>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-surface-hover border border-border-subtle text-text-muted">
+                            <span class="text-xs font-mono text-text-muted">
                                 {experienceHighlight.status}
                             </span>
                         </div>
 
-                        <div>
-                            <h3 class="text-base sm:text-lg font-semibold text-text-main">
+                        <div class="space-y-1">
+                            <h3 class="text-base sm:text-lg font-medium text-text-primary">
                                 {experienceHighlight.role} — {experienceHighlight.company}
                             </h3>
-                            <p class="text-xs font-mono text-text-dim mt-0.5">
-                                {experienceHighlight.location} • Simulateur physique TSUNAMI
+                            <p class="text-xs font-mono text-text-muted">
+                                {experienceHighlight.location} · Simulateur physique en Python
                             </p>
                         </div>
 
-                        <p class="text-xs sm:text-sm text-text-muted leading-relaxed">
+                        <p class="text-sm text-text-secondary leading-6">
                             {experienceHighlight.summary}
                         </p>
 
-                        <ul class="space-y-1.5 text-xs text-text-light">
+                        <ul class="space-y-2 text-sm text-text-secondary">
                             {experienceHighlight.highlights.map((item) => (
-                                <li class="flex items-start gap-2">
-                                    <span class="text-accent-green mt-0.5">•</span>
-                                    <span class="leading-relaxed">{item}</span>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0"></span>
+                                    <span class="leading-5">{item}</span>
                                 </li>
                             ))}
                         </ul>
                     </div>
 
-                    <div class="pt-2.5 border-t border-border-subtle/70 flex items-center justify-between gap-3">
-                        <span class="text-[11px] font-mono text-text-dim">
-                            Python • NumPy • SciPy • Panel • cProfile
+                    <div class="pt-4 border-t border-border-divider flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-mono text-text-muted">
+                            Python · NumPy · SciPy · Panel · cProfile
                         </span>
                         <button
                             type="button"
                             data-open-project={experienceHighlight.projectId}
-                            class="px-3 py-1.5 rounded bg-text-main text-bg text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                            class="btn-primary h-9 px-4 text-xs inline-flex items-center gap-2 cursor-pointer shrink-0"
                         >
-                            Détails techniques ↗
+                            <span>Détails techniques</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"></path>
+                                <path d="M7 7h10v10"></path>
+                            </svg>
                         </button>
                     </div>
                 </div>
 
                 <!-- COLONNE DROITE : Formations (5 cols) -->
-                <div class="lg:col-span-5 flex flex-col gap-3.5 justify-between">
+                <div class="lg:col-span-5 flex flex-col gap-4 justify-between">
                     {educationList.map((edu) => (
-                        <div class="clean-card p-5 flex-1 flex flex-col justify-between gap-2.5">
-                            <div class="space-y-1.5">
+                        <div class="surface-card p-6 flex-1 flex flex-col justify-between gap-3">
+                            <div class="space-y-2">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold tracking-wider bg-surface-hover border border-border-subtle text-text-light">
+                                    <span class="text-xs font-mono text-text-muted">
                                         Formation
                                     </span>
-                                    <span class="text-xs font-mono text-text-dim">
+                                    <span class="text-xs font-mono text-text-muted tabular-nums">
                                         {edu.period}
                                     </span>
                                 </div>
-                                <h3 class="text-base font-semibold text-text-main">
+                                <h3 class="text-base font-medium text-text-primary">
                                     {edu.degree} — {edu.school}
                                 </h3>
-                                <p class="text-xs sm:text-sm text-text-muted leading-relaxed">
+                                <p class="text-sm text-text-secondary leading-5">
                                     {edu.details}
                                 </p>
                             </div>
                             {edu.status && (
-                                <div class="pt-2 border-t border-border-subtle/60 text-[11px] font-mono text-accent-green">
-                                    {edu.status}
+                                <div class="pt-3 border-t border-border-divider flex items-center gap-2 text-xs font-mono text-positive">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-positive shrink-0"></span>
+                                    <span>{edu.status}</span>
                                 </div>
                             )}
                         </div>
@@ -103,35 +110,33 @@ import { educationList, experienceHighlight, profileExtras } from "../data/portf
             </div>
 
             <!-- RANGÉE BASSE : Langues, Savoir-être & Centres d'intérêt -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <div class="clean-card p-4 space-y-1.5">
-                    <h4 class="text-xs font-semibold uppercase tracking-wider text-text-muted">Langues</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="surface-card p-5 space-y-2">
+                    <h4 class="text-xs font-mono text-text-muted">Langues</h4>
                     {profileExtras.languages.map((lang) => (
-                        <div class="text-xs text-text-light">
-                            <span class="font-medium text-text-main">{lang.name} :</span>{" "}
-                            <span class="text-text-muted">{lang.level}</span>
+                        <div class="text-sm text-text-secondary">
+                            <span class="font-medium text-text-primary">{lang.name}</span> · {lang.level}
                         </div>
                     ))}
                 </div>
 
-                <div class="clean-card p-4 space-y-1.5">
-                    <h4 class="text-xs font-semibold uppercase tracking-wider text-text-muted">Savoir-être</h4>
-                    <div class="flex flex-wrap gap-1.5">
+                <div class="surface-card p-5 space-y-2">
+                    <h4 class="text-xs font-mono text-text-muted">Savoir-être</h4>
+                    <div class="flex flex-wrap gap-2">
                         {profileExtras.softSkills.map((skill) => (
-                            <span class="px-2 py-0.5 rounded bg-surface-hover border border-border-subtle font-mono text-[11px] text-text-light">
+                            <span class="px-2 py-0.5 rounded bg-surface-raised border border-border-subtle font-mono text-xs text-text-secondary">
                                 {skill}
                             </span>
                         ))}
                     </div>
                 </div>
 
-                <div class="clean-card p-4 space-y-1.5">
-                    <h4 class="text-xs font-semibold uppercase tracking-wider text-text-muted">Centres d'intérêt</h4>
-                    <div class="space-y-1 text-xs">
+                <div class="surface-card p-5 space-y-2">
+                    <h4 class="text-xs font-mono text-text-muted">Centres d'intérêt</h4>
+                    <div class="space-y-1 text-sm text-text-secondary">
                         {profileExtras.interests.map((interest) => (
                             <div>
-                                <span class="font-medium text-text-main">{interest.name} :</span>{" "}
-                                <span class="text-text-muted">{interest.detail}</span>
+                                <span class="font-medium text-text-primary">{interest.name}</span> · {interest.detail}
                             </div>
                         ))}
                     </div>
@@ -141,9 +146,14 @@ import { educationList, experienceHighlight, profileExtras } from "../data/portf
         </div>
 
         <!-- Pied de section -->
-        <div class="pt-3 border-t border-border-subtle flex items-center justify-between text-xs text-text-muted shrink-0">
-            <span>IUT de Limoges • APEX Solutions</span>
-            <a href="#projets" class="hover:text-text-main transition-colors">Découvrir les 7 projets ↓</a>
+        <div class="pt-3 border-t border-border-divider flex items-center justify-between text-xs text-text-muted shrink-0">
+            <span class="font-mono">IUT de Limoges · APEX Solutions</span>
+            <a href="#projets" class="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary transition-colors">
+                <span>Découvrir les {projects.length} projets</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg>
+            </a>
         </div>
     </div>
 </section>

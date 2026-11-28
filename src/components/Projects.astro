@@ -3,57 +3,69 @@ import {
     projects,
     projectTypes,
     allProjectYears,
-    allProjectTechnologies
+    allProjectTechnologies,
+    getArticleByProjectId
 } from "../data/portfolio";
 ---
 
-<section id="projets" class="snap-section pt-14">
-    <div class="max-w-6xl w-full mx-auto px-5 sm:px-8 py-5 flex-1 flex flex-col justify-between overflow-hidden">
+<section id="projets" class="snap-section pt-16">
+    <div class="max-w-6xl w-full mx-auto px-6 sm:px-8 py-6 flex-1 flex flex-col justify-between overflow-hidden">
 
-        <!-- En-tête + Barre de recherche + Filtres -->
-        <div class="space-y-3.5 shrink-0">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-text-main">Expérience &amp; Projets</h2>
-                    <p class="text-xs sm:text-sm text-text-muted mt-0.5">
-                        Filtrez par type (Perso, Pro, Universitaire), par année ou cochez les technologies dans le menu déroulant.
+        <!-- En-tête + Recherche + Filtres -->
+        <div class="space-y-4 shrink-0">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-text-primary">
+                        Projets et réalisations
+                    </h2>
+                    <p class="text-sm text-text-secondary">
+                        Sélection de travaux en systèmes, calcul scientifique et développement applicatif
                     </p>
                 </div>
 
-                <!-- Barre de recherche textuelle -->
+                <!-- Champ de recherche -->
                 <div class="relative w-full sm:w-64">
-                    <svg class="w-4 h-4 text-text-dim absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        <path d="m21 21-4.3-4.3"></path>
                     </svg>
                     <input
                         id="searchInput"
                         type="text"
-                        placeholder="Rechercher par mot-clé..."
-                        class="w-full pl-9 pr-8 py-1.5 rounded-md bg-surface border border-border-subtle text-xs sm:text-sm text-text-main placeholder-text-dim focus:outline-none focus:border-border-hover transition-colors"
+                        placeholder="Rechercher"
+                        aria-label="Rechercher un projet"
+                        class="w-full h-9 pl-9 pr-8 rounded-lg bg-surface border border-border-subtle text-sm text-text-primary placeholder:text-text-muted focus:border-border-hover transition-colors"
                     />
-                    <button id="clearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-text-muted hover:text-text-main cursor-pointer" aria-label="Effacer">
-                        ✕
+                    <button
+                        id="clearSearch"
+                        type="button"
+                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded flex items-center justify-center text-text-muted hover:text-text-primary cursor-pointer transition-colors"
+                        aria-label="Effacer la recherche"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Barre de filtres principale : Type, Année & Menu Déroulant Select Technos -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-subtle/80 text-xs">
+            <!-- Barre de filtres : Type, Année, Tri & Technos -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-divider text-xs">
 
-                <!-- Groupe Type : Déterminé automatiquement depuis les projets -->
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-text-dim text-[11px] font-mono mr-1">Type :</span>
-                    <div id="typeFilterGroup" class="inline-flex rounded-md bg-surface p-0.5 border border-border-subtle gap-0.5">
+                <!-- Groupe Type -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-text-muted font-mono">Type</span>
+                    <div id="typeFilterGroup" class="inline-flex rounded-lg bg-surface p-1 border border-border-subtle gap-1">
                         {projectTypes.map((type, idx) => (
                             <button
                                 type="button"
                                 data-type={type}
                                 class:list={[
-                                    "type-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer",
+                                    "type-filter-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer",
                                     idx === 0
-                                        ? "bg-text-main text-bg font-medium"
-                                        : "text-text-muted hover:text-text-main"
+                                        ? "bg-surface-raised text-text-primary font-medium"
+                                        : "text-text-muted hover:text-text-primary"
                                 ]}
                             >
                                 {type}
@@ -62,89 +74,53 @@ import {
                     </div>
                 </div>
 
-                <!-- Groupe Années + Tri + Sélecteur déroulant vertical de Technos -->
+                <!-- Groupe Années + Tri + Sélecteur Technos -->
                 <div class="flex items-center gap-2 flex-wrap">
-
-                    <!-- Filtre Année : Déterminé automatiquement depuis les projets -->
-                    <span class="text-text-dim text-[11px] font-mono">Année :</span>
-                    <div id="yearFilterGroup" class="flex items-center gap-1 overflow-x-auto">
+                    <!-- Sélecteur déroulant Années -->
+                    <div class="relative" id="yearDropdownWrapper">
                         <button
+                            id="yearDropdownTrigger"
                             type="button"
-                            data-year="Toutes"
-                            class="year-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors bg-text-main text-bg font-medium cursor-pointer"
-                        >
-                            Toutes
-                        </button>
-                        {allProjectYears.map((yr) => (
-                            <button
-                                type="button"
-                                data-year={yr.toString()}
-                                class="year-filter-btn px-2 py-1 rounded text-xs font-mono transition-colors bg-surface text-text-muted border border-border-subtle hover:text-text-main cursor-pointer"
-                            >
-                                {yr}
-                            </button>
-                        ))}
-                    </div>
-
-                    <!-- Tri par année (Ordre) -->
-                    <button
-                        id="sortYearBtn"
-                        type="button"
-                        data-order="desc"
-                        class="px-2 py-1 rounded text-xs font-mono bg-surface border border-border-subtle text-text-muted hover:text-text-main transition-colors flex items-center gap-1 cursor-pointer"
-                        title="Inverser le tri chronologique"
-                    >
-                        <span>Tri :</span>
-                        <span id="sortYearLabel">Récent ↓</span>
-                    </button>
-
-                    <!-- SÉLECTEUR VERTICAL (SELECT DROPDOWN) POUR LES TECHNOS -->
-                    <div class="relative" id="techDropdownWrapper">
-                        <button
-                            id="techDropdownTrigger"
-                            type="button"
-                            class="flex items-center justify-between gap-2 px-3 py-1 rounded-md bg-surface border border-border-subtle hover:border-border-hover text-xs font-mono text-text-light transition-colors cursor-pointer select-none"
+                            class="h-9 px-3 rounded-lg bg-surface border border-border-subtle hover:border-border-hover text-xs font-mono text-text-secondary transition-colors cursor-pointer select-none inline-flex items-center justify-between gap-2"
                             aria-expanded="false"
                         >
-                            <span class="flex items-center gap-1.5">
-                                <span class="text-text-dim text-[11px]">Technos :</span>
-                                <span id="techDropdownLabel" class="text-text-main font-medium">Toutes</span>
+                            <span class="inline-flex items-center gap-2">
+                                <span class="text-text-muted">Années</span>
+                                <span id="yearDropdownLabel" class="text-text-primary font-medium tabular-nums">Toutes</span>
                             </span>
-                            <svg id="techDropdownChevron" class="w-3.5 h-3.5 text-text-muted transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6 9 12 15 18 9"></polyline>
+                            <svg id="yearDropdownChevron" class="w-4 h-4 text-text-muted transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
                             </svg>
                         </button>
 
-                        <!-- Menu déroulant vertical avec scrollbar -->
                         <div
-                            id="techDropdownMenu"
-                            class="hidden absolute right-0 top-full mt-1.5 w-64 max-w-[90vw] bg-surface border border-border-subtle rounded-md shadow-2xl z-30 p-2 space-y-1.5"
+                            id="yearDropdownMenu"
+                            class="hidden absolute right-0 top-full mt-2 w-56 max-w-[90vw] bg-surface border border-border-subtle rounded-xl floating-panel z-30 p-2 space-y-2"
                         >
-                            <div class="flex items-center justify-between px-2 pb-1.5 border-b border-border-subtle text-[11px] font-mono text-text-dim">
-                                <span id="techSelectedCountText">Toutes les technologies</span>
+                            <div class="flex items-center justify-between px-2 pb-2 border-b border-border-divider text-xs font-mono text-text-muted">
+                                <span id="yearSelectedCountText">Toutes les années</span>
                                 <button
-                                    id="clearTechsBtn"
+                                    id="clearYearsBtn"
                                     type="button"
-                                    class="hidden text-text-muted hover:text-text-main underline cursor-pointer"
+                                    class="hidden text-text-secondary hover:text-text-primary underline cursor-pointer"
                                 >
-                                    Tout décocher
+                                    Effacer
                                 </button>
                             </div>
 
-                            <!-- Liste verticale scrollable -->
-                            <div class="max-h-56 overflow-y-auto inner-scroll space-y-0.5 pr-1">
-                                {allProjectTechnologies.map((tech) => (
-                                    <label class="tech-dropdown-item flex items-center justify-between gap-2 px-2 py-1.5 rounded hover:bg-surface-hover text-xs font-mono text-text-light cursor-pointer select-none transition-colors">
+                            <div class="max-h-56 overflow-y-auto inner-scroll space-y-1 pr-1">
+                                {allProjectYears.map((item) => (
+                                    <label class="year-dropdown-item flex items-center justify-between gap-2 h-8 px-2 rounded-lg hover:bg-surface-raised text-xs font-mono text-text-secondary cursor-pointer select-none transition-colors tabular-nums">
                                         <div class="flex items-center gap-2 overflow-hidden">
                                             <input
                                                 type="checkbox"
-                                                value={tech.name}
-                                                class="tech-checkbox w-3.5 h-3.5 rounded border-border-subtle text-text-main bg-bg focus:ring-0 focus:ring-offset-0 cursor-pointer accent-white"
+                                                value={item.year.toString()}
+                                                class="year-checkbox w-4 h-4 rounded border-border-subtle bg-bg-deep cursor-pointer accent-accent"
                                             />
-                                            <span class="truncate">{tech.name}</span>
+                                            <span class="truncate">{item.year}</span>
                                         </div>
-                                        <span class="text-[10px] text-text-dim shrink-0">
-                                            {tech.count}
+                                        <span class="text-xs text-text-muted tabular-nums shrink-0">
+                                            {item.count}
                                         </span>
                                     </label>
                                 ))}
@@ -152,66 +128,153 @@ import {
                         </div>
                     </div>
 
+                    <button
+                        id="sortYearBtn"
+                        type="button"
+                        data-order="desc"
+                        class="h-9 px-3 rounded-lg text-xs font-mono bg-surface border border-border-subtle hover:border-border-hover text-text-secondary hover:text-text-primary transition-colors inline-flex items-center gap-2 cursor-pointer"
+                        title="Inverser le tri chronologique"
+                    >
+                        <span class="text-text-muted">Tri</span>
+                        <span id="sortYearLabel" class="text-text-primary font-medium">Récent</span>
+                    </button>
+
+                    <!-- Sélecteur déroulant Technos -->
+                    <div class="relative" id="techDropdownWrapper">
+                        <button
+                            id="techDropdownTrigger"
+                            type="button"
+                            class="h-9 px-3 rounded-lg bg-surface border border-border-subtle hover:border-border-hover text-xs font-mono text-text-secondary transition-colors cursor-pointer select-none inline-flex items-center justify-between gap-2"
+                            aria-expanded="false"
+                        >
+                            <span class="inline-flex items-center gap-2">
+                                <span class="text-text-muted">Technos</span>
+                                <span id="techDropdownLabel" class="text-text-primary font-medium">Toutes</span>
+                            </span>
+                            <svg id="techDropdownChevron" class="w-4 h-4 text-text-muted transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+
+                        <div
+                            id="techDropdownMenu"
+                            class="hidden absolute right-0 top-full mt-2 w-64 max-w-[90vw] bg-surface border border-border-subtle rounded-xl floating-panel z-30 p-2 space-y-2"
+                        >
+                            <div class="flex items-center justify-between px-2 pb-2 border-b border-border-divider text-xs font-mono text-text-muted">
+                                <span id="techSelectedCountText">Toutes les technologies</span>
+                                <button
+                                    id="clearTechsBtn"
+                                    type="button"
+                                    class="hidden text-text-secondary hover:text-text-primary underline cursor-pointer"
+                                >
+                                    Effacer
+                                </button>
+                            </div>
+
+                            <div class="max-h-56 overflow-y-auto inner-scroll space-y-1 pr-1">
+                                {allProjectTechnologies.map((tech) => (
+                                    <label class="tech-dropdown-item flex items-center justify-between gap-2 h-8 px-2 rounded-lg hover:bg-surface-raised text-xs font-mono text-text-secondary cursor-pointer select-none transition-colors">
+                                        <div class="flex items-center gap-2 overflow-hidden">
+                                            <input
+                                                type="checkbox"
+                                                value={tech.name}
+                                                class="tech-checkbox w-4 h-4 rounded border-border-subtle bg-bg-deep cursor-pointer accent-accent"
+                                            />
+                                            <span class="truncate">{tech.name}</span>
+                                        </div>
+                                        <span class="text-xs text-text-muted tabular-nums shrink-0">
+                                            {tech.count}
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Grille des cartes de projets -->
-        <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 my-auto overflow-y-auto inner-scroll max-h-[62vh] py-1 pr-1">
-            {projects.map((proj) => (
+        <!-- Grille des projets -->
+        <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 my-auto overflow-y-auto inner-scroll max-h-[60vh] py-1 pr-1">
+            {projects.map((proj) => {
+                const linkedArticle = getArticleByProjectId(proj.id);
+                return (
                 <article
                     data-proj-id={proj.id}
-                    class="project-card clean-card p-5 flex flex-col justify-between gap-4 cursor-pointer group"
+                    class="project-card surface-card surface-card-interactive p-5 flex flex-col justify-between gap-4 cursor-pointer group"
                 >
-                    <div class="space-y-2.5">
+                    <div class="space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold tracking-wider bg-surface-hover border border-border-subtle text-text-light">
+                                <span class="text-xs font-mono text-accent font-medium">
                                     {proj.type}
                                 </span>
-                                <span class="text-xs font-mono text-text-dim">
+                                <span class="text-text-muted text-xs">·</span>
+                                <span class="text-xs font-mono text-text-muted tabular-nums">
                                     {proj.yearDisplay}
                                 </span>
                                 {proj.status && (
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-accent-green/15 border border-accent-green/40 text-accent-green">
+                                    <span class="px-2 py-0.5 rounded bg-positive-soft border border-positive-border text-xs font-mono text-positive">
                                         {proj.status}
                                     </span>
                                 )}
                             </div>
-                            <span class="text-xs text-text-muted group-hover:text-text-main group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
-                                ↗
-                            </span>
+                            <svg class="w-4 h-4 text-text-muted group-hover:text-text-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"></path>
+                                <path d="M7 7h10v10"></path>
+                            </svg>
                         </div>
 
-                        <div>
-                            <h3 class="text-base font-semibold text-text-main group-hover:underline underline-offset-4">
-                                {proj.title}
+                        <div class="space-y-1">
+                            <h3 class="text-base font-medium text-text-primary group-hover:underline underline-offset-4">
+                                {proj.cleanTitle}
                             </h3>
-                            <p class="text-xs font-mono text-text-dim mt-0.5">
+                            <p class="text-xs font-mono text-text-muted">
                                 {proj.kind}
                             </p>
                         </div>
 
-                        <p class="text-xs sm:text-sm text-text-muted leading-relaxed">
+                        <p class="text-sm text-text-secondary leading-5">
                             {proj.shortDesc}
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap gap-1.5 pt-2 border-t border-border-subtle/60">
-                        {proj.tags.map((tag) => (
-                            <span class="px-2 py-0.5 rounded bg-surface-hover border border-border-subtle font-mono text-[11px] text-text-light">
-                                {tag}
-                            </span>
-                        ))}
+                    <div class="space-y-2.5 pt-3 border-t border-border-divider">
+                        <div class="flex flex-wrap gap-1.5">
+                            {proj.tags.map((tag) => (
+                                <span class="px-2 py-0.5 rounded bg-surface-raised border border-border-subtle font-mono text-xs text-text-secondary">
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                        {linkedArticle && (
+                            <button
+                                type="button"
+                                data-open-article={linkedArticle.id}
+                                class="open-project-article-btn inline-flex items-center gap-1.5 text-xs font-mono text-accent hover:underline underline-offset-4 cursor-pointer"
+                            >
+                                <span>Lire l'article</span>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 12h14"></path>
+                                    <path d="m12 5 7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        )}
                     </div>
                 </article>
-            ))}
+                );
+            })}
         </div>
 
         <!-- Pied de section -->
-        <div class="pt-3 border-t border-border-subtle flex items-center justify-between text-xs text-text-muted shrink-0">
-            <span id="projectCountText">{projects.length} réalisations affichées</span>
-            <a href="#technos" class="hover:text-text-main transition-colors">Voir l'ensemble des technologies ↓</a>
+        <div class="pt-3 border-t border-border-divider flex items-center justify-between text-xs text-text-muted shrink-0">
+            <span id="projectCountText" class="font-mono tabular-nums">{projects.length} réalisations affichées</span>
+            <a href="#technos" class="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary transition-colors">
+                <span>Compétences techniques</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg>
+            </a>
         </div>
     </div>
 </section>

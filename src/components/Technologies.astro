@@ -2,22 +2,29 @@
 import { techColumns, learning } from "../data/portfolio";
 ---
 
-<section id="technos" class="snap-section pt-14">
-    <div class="max-w-6xl w-full mx-auto px-5 sm:px-8 py-5 flex-1 flex flex-col justify-between overflow-hidden">
+<section id="technos" class="snap-section pt-16">
+    <div class="max-w-6xl w-full mx-auto px-6 sm:px-8 py-6 flex-1 flex flex-col justify-between overflow-hidden">
 
         <!-- En-tête de section -->
         <div class="shrink-0 space-y-1">
-            <h2 class="text-2xl sm:text-3xl font-bold text-text-main">Technologies</h2>
-            <p class="text-xs sm:text-sm text-text-muted">
-                Ce que j'utilise en BUT, en stage et sur mes projets personnels. Cliquez sur une technologie pour filtrer les projets associés.
+            <h2 class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-text-primary">
+                Compétences techniques
+            </h2>
+            <p class="text-sm text-text-secondary">
+                Outils utilisés en BUT, en stage et sur mes projets personnels — cliquez sur une ligne pour filtrer les projets associés
             </p>
         </div>
 
-        <!-- Grille des technos en 5 colonnes -->
-        <div id="techColumnsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 my-auto overflow-y-auto inner-scroll max-h-[58vh] py-1 pr-1">
-            {techColumns.map((col) => (
-                <div class="clean-card p-4 flex flex-col gap-3">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-text-muted border-b border-border-subtle pb-2">
+        <!-- Grille rythmée (3 colonnes en haut, 2 colonnes larges en bas) -->
+        <div id="techColumnsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 my-auto overflow-y-auto inner-scroll max-h-[60vh] py-1 pr-1">
+            {techColumns.map((col, idx) => (
+                <div
+                    class:list={[
+                        "surface-card p-5 flex flex-col gap-3",
+                        idx < 3 ? "lg:col-span-2" : "lg:col-span-3"
+                    ]}
+                >
+                    <h3 class="text-xs font-mono text-text-muted pb-2 border-b border-border-divider">
                         {col.title}
                     </h3>
                     <div class="divide-y divide-border-divider">
@@ -25,17 +32,17 @@ import { techColumns, learning } from "../data/portfolio";
                             <button
                                 type="button"
                                 data-filter={item.filterTag}
-                                class="tech-row w-full text-left py-2 first:pt-0 last:pb-0 group flex flex-col gap-1 cursor-pointer"
+                                class="tech-row w-full text-left py-2.5 first:pt-0 last:pb-0 group flex flex-col gap-1 cursor-pointer"
                             >
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="font-mono text-xs font-medium text-text-main group-hover:underline underline-offset-4">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono text-xs sm:text-sm font-medium text-text-primary group-hover:text-accent transition-colors">
                                         {item.name}
                                     </span>
-                                    <span class="text-[10px] font-mono text-text-dim group-hover:text-text-muted transition-colors shrink-0">
+                                    <span class="text-xs font-mono text-text-muted tabular-nums shrink-0">
                                         {item.count}
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-text-muted leading-snug">
+                                <p class="text-xs text-text-secondary leading-5">
                                     {item.desc}
                                 </p>
                             </button>
@@ -45,24 +52,21 @@ import { techColumns, learning } from "../data/portfolio";
             ))}
         </div>
 
-        <!-- Encart "En cours d'apprentissage & Veille" configurable placé sous les technos -->
+        <!-- Encart veille technique -->
         {learning.enabled && learning.items.length > 0 && (
-            <div class="shrink-0 pt-2 pb-1">
-                <div class="p-2.5 sm:px-3.5 sm:py-2 rounded-md bg-surface border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                    <div class="flex items-center gap-2">
-                        <span class="relative flex h-2 w-2 shrink-0">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-green opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-green"></span>
-                        </span>
-                        <span class="font-mono text-text-dim text-[11px]">{learning.label}</span>
+            <div class="shrink-0 pt-2">
+                <div class="px-4 py-3 rounded-xl bg-surface border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
+                        <span class="font-mono text-text-muted">{learning.label}</span>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
                         {learning.items.map((item) => (
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-surface-hover border border-border-subtle font-mono text-xs">
-                                <span class="font-semibold text-text-main">{item.tech}</span>
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-surface-raised border border-border-subtle font-mono text-xs">
+                                <span class="font-medium text-text-primary">{item.tech}</span>
                                 {item.note && (
-                                    <span class="text-text-dim text-[11px]">({item.note})</span>
+                                    <span class="text-text-muted">· {item.note}</span>
                                 )}
                             </div>
                         ))}
@@ -72,9 +76,14 @@ import { techColumns, learning } from "../data/portfolio";
         )}
 
         <!-- Pied de section -->
-        <div class="pt-2 border-t border-border-subtle flex items-center justify-between text-xs text-text-muted shrink-0">
-            <span>Cliquez sur une technologie pour filtrer les projets associés</span>
-            <a href="#blogs" class="hover:text-text-main transition-colors">Lire mes notes &amp; articles ↓</a>
+        <div class="pt-3 border-t border-border-divider flex items-center justify-between text-xs text-text-muted shrink-0">
+            <span>Sélectionnez une technologie pour filtrer la section Projets</span>
+            <a href="#blogs" class="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary transition-colors">
+                <span>Articles</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg>
+            </a>
         </div>
     </div>
 </section>

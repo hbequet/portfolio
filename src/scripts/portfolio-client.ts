@@ -1,38 +1,70 @@
 import {
     projects,
+    getProjectYears,
     blogPosts,
+    getArticleByProjectId,
     profile,
+    simulatorModes,
     type Project,
     type ProjectView,
     type BlogPost,
     type ProjectType,
+    type SimulatorMode,
 } from "../data/portfolio";
 
+const ARROW_UP_RIGHT_SVG = `<svg class="w-4 h-4 text-text-muted group-hover:text-text-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>`;
+const ARROW_RIGHT_SM_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>`;
+
 /* =================================================================
-   1. ANIMATION CANVAS 3D MATHÉMATIQUE
+   1. INSTRUMENT INTERACTIF — VISUALISATION AoS vs SoA & PAS ADAPTATIF
 ================================================================== */
-function initCanvas3D() {
-    const canvas = document.getElementById("mathCanvas") as HTMLCanvasElement | null;
+function initSimulatorInstrument() {
+    const canvas = document.getElementById("simCanvas") as HTMLCanvasElement | null;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const shapeLabel = document.getElementById("shapeLabel");
-    const shapeButtons = document.querySelectorAll<HTMLButtonElement>(".shape-btn");
+    const modeLabel = document.getElementById("simModeLabel");
+    const layoutEl = document.getElementById("simLayout");
+    const execEl = document.getElementById("simExec");
+    const stepEl = document.getElementById("simStep");
+    const readoutEl = document.getElementById("simCursorReadout");
+    const modeButtons = document.querySelectorAll<HTMLButtonElement>(".sim-mode-btn");
 
     let width = 0;
     let height = 0;
-    let currentShape: "torus" | "sphere" | "knot" = "torus";
-    let points: { x: number; y: number; z: number }[] = [];
-    let edges: [number, number][] = [];
+    let currentMode: SimulatorMode["id"] = "soa";
+    let hoverNormX: number | null = null;
+    let phase = 0;
 
-    let rotX = 0.55;
-    let rotY = 0.35;
-    let targetVelX = 0.004;
-    let targetVelY = 0.007;
-    let isDragging = false;
-    let prevMouseX = 0;
-    let prevMouseY = 0;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function getPalette() {
+        const styles = getComputedStyle(document.documentElement);
+        return {
+            accent: styles.getPropertyValue("--color-accent").trim() || "#38bdf8",
+            textPrimary: styles.getPropertyValue("--color-text-primary").trim() || "#eef0f5",
+            textMuted: styles.getPropertyValue("--color-text-muted").trim() || "#7a8296",
+            borderSubtle: styles.getPropertyValue("--color-border-subtle").trim() || "rgba(238,240,245,0.08)",
+            borderHover: styles.getPropertyValue("--color-border-hover").trim() || "rgba(238,240,245,0.18)",
+            bgDeep: styles.getPropertyValue("--color-bg-deep").trim() || "#07080d",
+        };
+    }
+
+    // Réponse transitoire amortie générique (signal normalisé pour illustrer l'échantillonnage adaptatif)
+    function signalAt(t: number, drift = 0): number {
+        const t0 = 0.42;
+        if (t < t0) return 0;
+        const dt = t - t0;
+        const envelope = Math.exp(-dt * 0.72);
+        const rise = 1 - Math.exp(-dt / 0.04);
+        const osc = Math.cos(2 * Math.PI * 0.65 * dt + drift);
+        return envelope * rise * (0.45 + 0.55 * osc);
+    }
+
+    function getTimeDomain(): [number, number] {
+        return currentMode === "peak" ? [0.25, 1.15] : [0, 5.0];
+    }
 
     function resizeCanvas() {
         if (!canvas || !canvas.parentElement) return;
@@ -40,216 +72,249 @@ function initCanvas3D() {
         const dpr = window.devicePixelRatio || 1;
         width = rect.width;
         height = rect.height;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
         ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function buildGeometry(type: "torus" | "sphere" | "knot") {
-        points = [];
-        edges = [];
-
-        if (type === "torus") {
-            const R = 1.05;
-            const r = 0.42;
-            const uSteps = 28;
-            const vSteps = 16;
-
-            for (let i = 0; i < uSteps; i++) {
-                const u = (i / uSteps) * Math.PI * 2;
-                for (let j = 0; j < vSteps; j++) {
-                    const v = (j / vSteps) * Math.PI * 2;
-                    const x = (R + r * Math.cos(v)) * Math.cos(u);
-                    const y = (R + r * Math.cos(v)) * Math.sin(u);
-                    const z = r * Math.sin(v);
-                    points.push({ x, y, z });
-
-                    const currentIdx = i * vSteps + j;
-                    const nextU = ((i + 1) % uSteps) * vSteps + j;
-                    const nextV = i * vSteps + ((j + 1) % vSteps);
-                    edges.push([currentIdx, nextU]);
-                    edges.push([currentIdx, nextV]);
-                }
-            }
-            if (shapeLabel) shapeLabel.textContent = "Tore 3D (projection 2D)";
-        } else if (type === "sphere") {
-            const latSteps = 14;
-            const lonSteps = 22;
-            const radius = 1.25;
-
-            for (let i = 0; i <= latSteps; i++) {
-                const theta = (i / latSteps) * Math.PI;
-                for (let j = 0; j < lonSteps; j++) {
-                    const phi = (j / lonSteps) * Math.PI * 2;
-                    const x = radius * Math.sin(theta) * Math.cos(phi);
-                    const y = radius * Math.cos(theta);
-                    const z = radius * Math.sin(theta) * Math.sin(phi);
-                    points.push({ x, y, z });
-
-                    const currentIdx = i * lonSteps + j;
-                    const nextLon = i * lonSteps + ((j + 1) % lonSteps);
-                    edges.push([currentIdx, nextLon]);
-                    if (i < latSteps) {
-                        edges.push([currentIdx, (i + 1) * lonSteps + j]);
-                    }
-                }
-            }
-            if (shapeLabel) shapeLabel.textContent = "Sphère paramétrique";
-        } else if (type === "knot") {
-            const steps = 160;
-            const ringSteps = 6;
-            const tubeR = 0.16;
-
-            for (let i = 0; i < steps; i++) {
-                const t = (i / steps) * Math.PI * 2;
-                const cx = (Math.sin(t) + 2 * Math.sin(2 * t)) * 0.42;
-                const cy = (Math.cos(t) - 2 * Math.cos(2 * t)) * 0.42;
-                const cz = -Math.sin(3 * t) * 0.42;
-
-                for (let j = 0; j < ringSteps; j++) {
-                    const a = (j / ringSteps) * Math.PI * 2;
-                    const x = cx + tubeR * Math.cos(a) * Math.cos(t);
-                    const y = cy + tubeR * Math.cos(a) * Math.sin(t);
-                    const z = cz + tubeR * Math.sin(a);
-                    points.push({ x, y, z });
-
-                    const curr = i * ringSteps + j;
-                    const nextStep = ((i + 1) % steps) * ringSteps + j;
-                    const nextRing = i * ringSteps + ((j + 1) % ringSteps);
-                    edges.push([curr, nextStep]);
-                    edges.push([curr, nextRing]);
-                }
-            }
-            if (shapeLabel) shapeLabel.textContent = "Nœud de trèfle 3D";
-        }
+    function updateReadout(tVal: number, yVal: number) {
+        if (!readoutEl) return;
+        const tStr = tVal.toFixed(2).replace(".", ",");
+        const yStr = yVal.toFixed(2).replace(".", ",");
+        readoutEl.textContent = `t = ${tStr} s · y(t) = ${yStr}`;
     }
 
-    shapeButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const shapeAttr = btn.getAttribute("data-shape") as "torus" | "sphere" | "knot" | null;
-            if (!shapeAttr) return;
-            currentShape = shapeAttr;
-            buildGeometry(currentShape);
-            shapeButtons.forEach((b) => {
-                const active = b.getAttribute("data-shape") === currentShape;
-                b.className = active
-                    ? "shape-btn px-2 py-0.5 rounded bg-text-main text-bg font-medium transition-colors cursor-pointer"
-                    : "shape-btn px-2 py-0.5 rounded bg-surface text-text-muted border border-border-subtle hover:text-text-main transition-colors cursor-pointer";
-            });
-        });
-    });
+    function drawFrame() {
+        if (!ctx || width <= 0 || height <= 0) return;
 
-    canvas.addEventListener("mousedown", (e) => {
-        isDragging = true;
-        prevMouseX = e.clientX;
-        prevMouseY = e.clientY;
-    });
+        const palette = getPalette();
+        const padLeft = 40;
+        const padRight = 16;
+        const padTop = 28;
+        const padBottom = 28;
+        const plotW = Math.max(1, width - padLeft - padRight);
+        const plotH = Math.max(1, height - padTop - padBottom);
 
-    window.addEventListener("mousemove", (e) => {
-        if (isDragging) {
-            const dx = e.clientX - prevMouseX;
-            const dy = e.clientY - prevMouseY;
-            rotY += dx * 0.008;
-            rotX += dy * 0.008;
-            prevMouseX = e.clientX;
-            prevMouseY = e.clientY;
-        } else {
-            const rect = canvas.getBoundingClientRect();
-            if (
-                e.clientX >= rect.left &&
-                e.clientX <= rect.right &&
-                e.clientY >= rect.top &&
-                e.clientY <= rect.bottom
-            ) {
-                const nx = (e.clientX - rect.left) / rect.width - 0.5;
-                const ny = (e.clientY - rect.top) / rect.height - 0.5;
-                targetVelY = nx * 0.022;
-                targetVelX = ny * 0.022;
-            } else {
-                targetVelX = 0.0035;
-                targetVelY = 0.006;
-            }
-        }
-    });
+        const [tMin, tMax] = getTimeDomain();
+        const yMin = -0.3;
+        const yMax = 1.15;
 
-    window.addEventListener("mouseup", () => {
-        isDragging = false;
-    });
+        const xOf = (t: number) => padLeft + ((t - tMin) / (tMax - tMin)) * plotW;
+        const yOf = (val: number) => padTop + (1 - (val - yMin) / (yMax - yMin)) * plotH;
 
-    function renderLoop() {
-        if (!ctx) return;
         ctx.clearRect(0, 0, width, height);
 
-        if (!isDragging) {
-            rotX += targetVelX;
-            rotY += targetVelY;
-        }
+        // Grille discrète
+        ctx.strokeStyle = palette.borderSubtle;
+        ctx.lineWidth = 1;
+        const yTicks = [0, 0.5, 1.0];
+        ctx.font = "11px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = palette.textMuted;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
 
-        const cosX = Math.cos(rotX);
-        const sinX = Math.sin(rotX);
-        const cosY = Math.cos(rotY);
-        const sinY = Math.sin(rotY);
-
-        const fov = Math.min(width, height) * 0.82;
-        const viewerDist = 3.2;
-
-        const projected = points.map((p) => {
-            const x1 = p.x * cosY - p.z * sinY;
-            const z1 = p.z * cosY + p.x * sinY;
-            const y2 = p.y * cosX - z1 * sinX;
-            const z2 = z1 * cosX + p.y * sinX;
-
-            const scale = fov / (viewerDist - z2);
-            return {
-                x: width / 2 + x1 * scale,
-                y: height / 2 + y2 * scale,
-                z: z2,
-            };
-        });
-
-        const isLight = document.documentElement.classList.contains("light");
-        const strokeColor = isLight ? "24, 24, 27" : "245, 245, 245";
-
-        ctx.lineWidth = 0.8;
-        for (let i = 0; i < edges.length; i++) {
-            const [aIdx, bIdx] = edges[i];
-            const p1 = projected[aIdx];
-            const p2 = projected[bIdx];
-            if (!p1 || !p2) continue;
-
-            const avgZ = (p1.z + p2.z) * 0.5;
-            const alpha = Math.max(0.05, Math.min(0.42, (avgZ + 1.4) / 2.8));
-            ctx.strokeStyle = `rgba(${strokeColor}, ${alpha.toFixed(2)})`;
+        for (const yTick of yTicks) {
+            const y = Math.round(yOf(yTick)) + 0.5;
             ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
+            ctx.moveTo(padLeft, y);
+            ctx.lineTo(width - padRight, y);
             ctx.stroke();
+            ctx.fillText(`${yTick.toFixed(1).replace(".", ",")}`, padLeft - 8, y);
         }
 
-        for (let i = 0; i < projected.length; i++) {
-            const pt = projected[i];
-            const alpha = Math.max(0.12, Math.min(0.85, (pt.z + 1.4) / 2.6));
-            const radius = Math.max(0.9, (pt.z + 1.8) * 0.65);
-            ctx.fillStyle = `rgba(${strokeColor}, ${alpha.toFixed(2)})`;
+        // Ligne de base y = 0 légèrement plus marquée
+        const yZero = Math.round(yOf(0)) + 0.5;
+        ctx.strokeStyle = palette.borderHover;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yZero);
+        ctx.lineTo(width - padRight, yZero);
+        ctx.stroke();
+
+        // Repères temporels horizontaux
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        const xSteps = 4;
+        for (let i = 0; i <= xSteps; i++) {
+            const tVal = tMin + (i / xSteps) * (tMax - tMin);
+            const x = Math.round(xOf(tVal)) + 0.5;
+            ctx.strokeStyle = palette.borderSubtle;
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(x, padTop);
+            ctx.lineTo(x, height - padBottom);
+            ctx.stroke();
+            ctx.fillStyle = palette.textMuted;
+            ctx.fillText(`${tVal.toFixed(1).replace(".", ",")} s`, x, height - padBottom + 8);
         }
 
-        requestAnimationFrame(renderLoop);
+        // Étiquette d'axe Y
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = palette.textMuted;
+        ctx.fillText("y(t) [u.a.]", padLeft, 8);
+
+        const drift = prefersReducedMotion ? 0 : Math.sin(phase) * 0.08;
+
+        // Tracé de référence AoS (pas fixe grossier)
+        if (currentMode === "aos") {
+            const coarseSteps = 22;
+            ctx.strokeStyle = palette.textMuted;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let i = 0; i <= coarseSteps; i++) {
+                const t = tMin + (i / coarseSteps) * (tMax - tMin);
+                const val = signalAt(t, drift);
+                const x = xOf(t);
+                const y = yOf(val);
+                if (i === 0) ctx.moveTo(x, y);
+                else {
+                    const prevT = tMin + ((i - 1) / coarseSteps) * (tMax - tMin);
+                    ctx.lineTo(x, yOf(signalAt(prevT, drift)));
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+
+            // Points d'échantillonnage grossiers
+            ctx.fillStyle = palette.textPrimary;
+            for (let i = 0; i <= coarseSteps; i++) {
+                const t = tMin + (i / coarseSteps) * (tMax - tMin);
+                const x = xOf(t);
+                const y = yOf(signalAt(t, drift));
+                ctx.beginPath();
+                ctx.arc(x, y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        } else {
+            // Tracé vectorisé SoA / Phase critique haute précision
+            const samples = 240;
+            ctx.strokeStyle = palette.accent;
+            ctx.lineWidth = 1.75;
+            ctx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+                const t = tMin + (i / samples) * (tMax - tMin);
+                const val = signalAt(t, drift);
+                const x = xOf(t);
+                const y = yOf(val);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Marqueurs d'échantillonnage adaptatif sur la phase critique
+            const peakStart = 0.42;
+            const peakEnd = currentMode === "peak" ? 0.96 : 0.78;
+            const stepDt = currentMode === "peak" ? 0.035 : 0.045;
+            ctx.fillStyle = palette.textPrimary;
+            for (let t = peakStart; t <= peakEnd; t += stepDt) {
+                if (t < tMin || t > tMax) continue;
+                const x = xOf(t);
+                const y = yOf(signalAt(t, drift));
+                ctx.beginPath();
+                ctx.arc(x, y, currentMode === "peak" ? 2.5 : 1.75, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Curseur interactif au survol (ou repère fixe sur la phase critique par défaut)
+        const activeT =
+            hoverNormX !== null
+                ? tMin + Math.max(0, Math.min(1, hoverNormX)) * (tMax - tMin)
+                : 0.52;
+        const activeY = signalAt(activeT, drift);
+        const cx = xOf(activeT);
+        const cy = yOf(activeY);
+
+        ctx.strokeStyle = palette.borderHover;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, padTop);
+        ctx.lineTo(cx, height - padBottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = currentMode === "aos" ? palette.textPrimary : palette.accent;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        updateReadout(activeT, activeY);
     }
 
-    window.addEventListener("resize", resizeCanvas);
+    function applyMode(modeId: SimulatorMode["id"]) {
+        currentMode = modeId;
+        const meta = simulatorModes.find((m) => m.id === modeId) ?? simulatorModes[0];
+        if (modeLabel) modeLabel.textContent = meta.label;
+        if (layoutEl) layoutEl.textContent = meta.layoutLabel;
+        if (execEl) {
+            execEl.textContent = meta.execLabel;
+            execEl.className =
+                modeId === "aos"
+                    ? "mt-1 font-mono text-sm sm:text-base font-medium text-text-muted"
+                    : "mt-1 font-mono text-sm sm:text-base font-medium text-accent";
+        }
+        if (stepEl) stepEl.textContent = meta.stepLabel;
+
+        modeButtons.forEach((btn) => {
+            const active = btn.getAttribute("data-sim-mode") === modeId;
+            btn.className = active
+                ? "sim-mode-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer bg-surface-raised text-text-primary font-medium"
+                : "sim-mode-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer text-text-muted hover:text-text-primary";
+        });
+
+        drawFrame();
+    }
+
+    modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const mode = btn.getAttribute("data-sim-mode") as SimulatorMode["id"] | null;
+            if (mode) applyMode(mode);
+        });
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const padLeft = 40;
+        const padRight = 16;
+        const plotW = Math.max(1, rect.width - padLeft - padRight);
+        hoverNormX = (e.clientX - rect.left - padLeft) / plotW;
+        drawFrame();
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+        hoverNormX = null;
+        drawFrame();
+    });
+
+    function animate() {
+        if (!prefersReducedMotion) {
+            phase += 0.015;
+            drawFrame();
+            requestAnimationFrame(animate);
+        }
+    }
+
+    window.addEventListener("resize", () => {
+        resizeCanvas();
+        drawFrame();
+    });
+
+    // Redessiner proprement lors du changement de thème
+    const themeObserver = new MutationObserver(() => drawFrame());
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
     resizeCanvas();
-    buildGeometry("torus");
-    renderLoop();
+    applyMode("soa");
+    if (!prefersReducedMotion) {
+        requestAnimationFrame(animate);
+    }
 }
 
 /* =================================================================
    2. RECHERCHE, SÉLECTION PAR TECHNO & FILTRES DES PROJETS
 ================================================================== */
 let selectedType: "Tous" | ProjectType = "Tous";
-let selectedYear = "Toutes";
+const selectedYears = new Set<number>();
 let sortOrder: "desc" | "asc" = "desc";
 const selectedTechs = new Set<string>();
 let searchQuery = "";
@@ -260,11 +325,18 @@ function setupProjectFilters() {
     const clearSearch = document.getElementById("clearSearch");
     const projectCountText = document.getElementById("projectCountText");
     const typeButtons = document.querySelectorAll<HTMLButtonElement>(".type-filter-btn");
-    const yearButtons = document.querySelectorAll<HTMLButtonElement>(".year-filter-btn");
     const sortYearBtn = document.getElementById("sortYearBtn");
     const sortYearLabel = document.getElementById("sortYearLabel");
 
-    // Éléments du Custom Select déroulant de technos
+    const yearDropdownWrapper = document.getElementById("yearDropdownWrapper");
+    const yearDropdownTrigger = document.getElementById("yearDropdownTrigger");
+    const yearDropdownMenu = document.getElementById("yearDropdownMenu");
+    const yearDropdownChevron = document.getElementById("yearDropdownChevron");
+    const yearDropdownLabel = document.getElementById("yearDropdownLabel");
+    const yearSelectedCountText = document.getElementById("yearSelectedCountText");
+    const clearYearsBtn = document.getElementById("clearYearsBtn");
+    const yearCheckboxes = document.querySelectorAll<HTMLInputElement>(".year-checkbox");
+
     const techDropdownWrapper = document.getElementById("techDropdownWrapper");
     const techDropdownTrigger = document.getElementById("techDropdownTrigger");
     const techDropdownMenu = document.getElementById("techDropdownMenu");
@@ -275,6 +347,60 @@ function setupProjectFilters() {
     const techCheckboxes = document.querySelectorAll<HTMLInputElement>(".tech-checkbox");
 
     if (!projectsGrid || !projectCountText) return;
+
+    function updateYearSelectUI() {
+        const count = selectedYears.size;
+
+        if (yearDropdownLabel) {
+            if (count === 0) {
+                yearDropdownLabel.textContent = "Toutes";
+            } else if (count === 1) {
+                yearDropdownLabel.textContent = Array.from(selectedYears)[0].toString();
+            } else {
+                yearDropdownLabel.textContent = `${count} sélectionnées`;
+            }
+        }
+
+        if (yearSelectedCountText) {
+            if (count === 0) {
+                yearSelectedCountText.textContent = "Toutes les années";
+            } else {
+                yearSelectedCountText.textContent = `${count} cochée${count > 1 ? "s" : ""}`;
+            }
+        }
+
+        if (clearYearsBtn) {
+            clearYearsBtn.classList.toggle("hidden", count === 0);
+        }
+
+        yearCheckboxes.forEach((cb) => {
+            const item = cb.closest(".year-dropdown-item");
+            if (item) {
+                if (cb.checked) {
+                    item.classList.add("text-text-primary", "font-medium", "bg-surface-raised");
+                    item.classList.remove("text-text-secondary");
+                } else {
+                    item.classList.remove("text-text-primary", "font-medium", "bg-surface-raised");
+                    item.classList.add("text-text-secondary");
+                }
+            }
+        });
+    }
+
+    function toggleYearDropdown(forceClose = false) {
+        if (!yearDropdownMenu || !yearDropdownChevron || !yearDropdownTrigger) return;
+        const isOpen = !yearDropdownMenu.classList.contains("hidden");
+
+        if (isOpen || forceClose) {
+            yearDropdownMenu.classList.add("hidden");
+            yearDropdownChevron.classList.remove("rotate-180");
+            yearDropdownTrigger.setAttribute("aria-expanded", "false");
+        } else {
+            yearDropdownMenu.classList.remove("hidden");
+            yearDropdownChevron.classList.add("rotate-180");
+            yearDropdownTrigger.setAttribute("aria-expanded", "true");
+        }
+    }
 
     function updateTechSelectUI() {
         const count = selectedTechs.size;
@@ -301,16 +427,15 @@ function setupProjectFilters() {
             clearTechsBtn.classList.toggle("hidden", count === 0);
         }
 
-        // Style des lignes dans le menu déroulant
         techCheckboxes.forEach((cb) => {
             const item = cb.closest(".tech-dropdown-item");
             if (item) {
                 if (cb.checked) {
-                    item.classList.add("text-text-main", "font-medium", "bg-surface-hover/70");
-                    item.classList.remove("text-text-light");
+                    item.classList.add("text-text-primary", "font-medium", "bg-surface-raised");
+                    item.classList.remove("text-text-secondary");
                 } else {
-                    item.classList.remove("text-text-main", "font-medium", "bg-surface-hover/70");
-                    item.classList.add("text-text-light");
+                    item.classList.remove("text-text-primary", "font-medium", "bg-surface-raised");
+                    item.classList.add("text-text-secondary");
                 }
             }
         });
@@ -331,15 +456,26 @@ function setupProjectFilters() {
         }
     }
 
+    if (yearDropdownTrigger) {
+        yearDropdownTrigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleTechDropdown(true);
+            toggleYearDropdown();
+        });
+    }
+
     if (techDropdownTrigger) {
         techDropdownTrigger.addEventListener("click", (e) => {
             e.stopPropagation();
+            toggleYearDropdown(true);
             toggleTechDropdown();
         });
     }
 
-    // Fermer le menu si on clique en dehors
     document.addEventListener("click", (e) => {
+        if (yearDropdownWrapper && !yearDropdownWrapper.contains(e.target as Node)) {
+            toggleYearDropdown(true);
+        }
         if (techDropdownWrapper && !techDropdownWrapper.contains(e.target as Node)) {
             toggleTechDropdown(true);
         }
@@ -347,6 +483,7 @@ function setupProjectFilters() {
 
     window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+            toggleYearDropdown(true);
             toggleTechDropdown(true);
         }
     });
@@ -359,10 +496,8 @@ function setupProjectFilters() {
             const matchesType = selectedType === "Tous" || p.type === selectedType;
 
             let matchesYear = true;
-            if (selectedYear !== "Toutes") {
-                const targetYear = parseInt(selectedYear, 10);
-                const end = p.endYear ?? p.startYear;
-                matchesYear = p.startYear <= targetYear && targetYear <= end;
+            if (selectedYears.size > 0) {
+                matchesYear = getProjectYears(p).some((y) => selectedYears.has(y));
             }
 
             let matchesTechs = true;
@@ -381,7 +516,6 @@ function setupProjectFilters() {
             return matchesType && matchesYear && matchesTechs && matchesSearch;
         });
 
-        // Tri par année
         filtered.sort((a, b) => {
             const aYear = a.endYear ?? a.startYear;
             const bYear = b.endYear ?? b.startYear;
@@ -398,10 +532,10 @@ function setupProjectFilters() {
 
         if (filtered.length === 0) {
             projectsGrid.innerHTML = `
-                <div class="col-span-full clean-card p-8 text-center space-y-3">
-                    <p class="text-sm text-text-muted">Aucun projet ne correspond à vos critères actuels.</p>
-                    <button id="resetAllFiltersBtn" type="button" class="px-4 py-1.5 rounded bg-text-main text-bg text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer">
-                        Réinitialiser tous les filtres
+                <div class="col-span-full surface-card p-8 text-center space-y-3">
+                    <p class="text-sm text-text-secondary">Aucun projet ne correspond aux critères sélectionnés</p>
+                    <button id="resetAllFiltersBtn" type="button" class="btn-primary h-9 px-4 text-xs cursor-pointer">
+                        Réinitialiser les filtres
                     </button>
                 </div>
             `;
@@ -409,7 +543,7 @@ function setupProjectFilters() {
             if (resetBtn) {
                 resetBtn.addEventListener("click", () => {
                     selectedType = "Tous";
-                    selectedYear = "Toutes";
+                    selectedYears.clear();
                     selectedTechs.clear();
                     searchQuery = "";
                     if (searchInput) searchInput.value = "";
@@ -418,16 +552,13 @@ function setupProjectFilters() {
                     typeButtons.forEach((b) => {
                         const isAll = b.getAttribute("data-type") === "Tous";
                         b.className = isAll
-                            ? "type-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer bg-text-main text-bg font-medium"
-                            : "type-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer text-text-muted hover:text-text-main";
+                            ? "type-filter-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer bg-surface-raised text-text-primary font-medium"
+                            : "type-filter-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer text-text-muted hover:text-text-primary";
                     });
 
-                    yearButtons.forEach((b) => {
-                        const isAll = b.getAttribute("data-year") === "Toutes";
-                        b.className = isAll
-                            ? "year-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors bg-text-main text-bg font-medium cursor-pointer"
-                            : "year-filter-btn px-2 py-1 rounded text-xs font-mono transition-colors bg-surface text-text-muted border border-border-subtle hover:text-text-main cursor-pointer";
-                    });
+                    yearCheckboxes.forEach((cb) => (cb.checked = false));
+                    updateYearSelectUI();
+                    toggleYearDropdown(true);
 
                     techCheckboxes.forEach((cb) => (cb.checked = false));
                     updateTechSelectUI();
@@ -439,60 +570,67 @@ function setupProjectFilters() {
         }
 
         projectsGrid.innerHTML = filtered
-            .map(
-                (proj) => `
+            .map((proj) => {
+                const linkedArticle = getArticleByProjectId(proj.id);
+                return `
             <article
                 data-proj-id="${proj.id}"
-                class="project-card clean-card p-5 flex flex-col justify-between gap-4 cursor-pointer group"
+                class="project-card surface-card surface-card-interactive p-5 flex flex-col justify-between gap-4 cursor-pointer group"
             >
-                <div class="space-y-2.5">
+                <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold tracking-wider bg-surface-hover border border-border-subtle text-text-light">
+                            <span class="text-xs font-mono text-accent font-medium">
                                 ${proj.type}
                             </span>
-                            <span class="text-xs font-mono text-text-dim">
+                            <span class="text-text-muted text-xs">·</span>
+                            <span class="text-xs font-mono text-text-muted tabular-nums">
                                 ${proj.yearDisplay}
                             </span>
                             ${
                                 proj.status
-                                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-accent-green/15 border border-accent-green/40 text-accent-green">${proj.status}</span>`
+                                    ? `<span class="px-2 py-0.5 rounded bg-positive-soft border border-positive-border text-xs font-mono text-positive">${proj.status}</span>`
                                     : ""
                             }
                         </div>
-                        <span class="text-xs text-text-muted group-hover:text-text-main group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
-                            ↗
-                        </span>
+                        ${ARROW_UP_RIGHT_SVG}
                     </div>
 
-                    <div>
-                        <h3 class="text-base font-semibold text-text-main group-hover:underline underline-offset-4">
-                            ${proj.title}
+                    <div class="space-y-1">
+                        <h3 class="text-base font-medium text-text-primary group-hover:underline underline-offset-4">
+                            ${proj.cleanTitle}
                         </h3>
-                        <p class="text-xs font-mono text-text-dim mt-0.5">
+                        <p class="text-xs font-mono text-text-muted">
                             ${proj.kind}
                         </p>
                     </div>
 
-                    <p class="text-xs sm:text-sm text-text-muted leading-relaxed">
+                    <p class="text-sm text-text-secondary leading-5">
                         ${proj.shortDesc}
                     </p>
                 </div>
 
-                <div class="flex flex-wrap gap-1.5 pt-2 border-t border-border-subtle/60">
-                    ${proj.tags
-                        .map(
-                            (tag) => `
-                        <span class="px-2 py-0.5 rounded bg-surface-hover border border-border-subtle font-mono text-[11px] text-text-light">
-                            ${tag}
-                        </span>
-                    `
-                        )
-                        .join("")}
+                <div class="space-y-2.5 pt-3 border-t border-border-divider">
+                    <div class="flex flex-wrap gap-1.5">
+                        ${proj.tags
+                            .map(
+                                (tag) => `
+                            <span class="px-2 py-0.5 rounded bg-surface-raised border border-border-subtle font-mono text-xs text-text-secondary">
+                                ${tag}
+                            </span>
+                        `
+                            )
+                            .join("")}
+                    </div>
+                    ${
+                        linkedArticle
+                            ? `<button type="button" data-open-article="${linkedArticle.id}" class="open-project-article-btn inline-flex items-center gap-1.5 text-xs font-mono text-accent hover:underline underline-offset-4 cursor-pointer"><span>Lire l'article</span>${ARROW_RIGHT_SM_SVG}</button>`
+                            : ""
+                    }
                 </div>
             </article>
-        `
-            )
+        `;
+            })
             .join("");
 
         projectsGrid.querySelectorAll<HTMLElement>(".project-card").forEach((card) => {
@@ -500,6 +638,15 @@ function setupProjectFilters() {
                 const projId = card.getAttribute("data-proj-id");
                 const project = projects.find((p) => p.id === projId);
                 if (project) openProjectPopup(project);
+            });
+        });
+
+        projectsGrid.querySelectorAll<HTMLElement>(".open-project-article-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const articleId = btn.getAttribute("data-open-article");
+                const post = blogPosts.find((b) => b.id === articleId);
+                if (post) openBlogPopup(post);
             });
         });
     }
@@ -512,32 +659,41 @@ function setupProjectFilters() {
             typeButtons.forEach((b) => {
                 const active = b.getAttribute("data-type") === selectedType;
                 b.className = active
-                    ? "type-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer bg-text-main text-bg font-medium"
-                    : "type-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer text-text-muted hover:text-text-main";
+                    ? "type-filter-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer bg-surface-raised text-text-primary font-medium"
+                    : "type-filter-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer text-text-muted hover:text-text-primary";
             });
             renderProjectsGrid();
         });
     });
 
-    yearButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const yr = btn.getAttribute("data-year");
-            if (!yr) return;
-            selectedYear = yr;
-            yearButtons.forEach((b) => {
-                const active = b.getAttribute("data-year") === selectedYear;
-                b.className = active
-                    ? "year-filter-btn px-2.5 py-1 rounded text-xs font-mono transition-colors bg-text-main text-bg font-medium cursor-pointer"
-                    : "year-filter-btn px-2 py-1 rounded text-xs font-mono transition-colors bg-surface text-text-muted border border-border-subtle hover:text-text-main cursor-pointer";
-            });
+    yearCheckboxes.forEach((cb) => {
+        cb.addEventListener("change", () => {
+            const yr = parseInt(cb.value, 10);
+            if (Number.isNaN(yr)) return;
+            if (cb.checked) {
+                selectedYears.add(yr);
+            } else {
+                selectedYears.delete(yr);
+            }
+            updateYearSelectUI();
             renderProjectsGrid();
         });
     });
+
+    if (clearYearsBtn) {
+        clearYearsBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectedYears.clear();
+            yearCheckboxes.forEach((cb) => (cb.checked = false));
+            updateYearSelectUI();
+            renderProjectsGrid();
+        });
+    }
 
     if (sortYearBtn && sortYearLabel) {
         sortYearBtn.addEventListener("click", () => {
             sortOrder = sortOrder === "desc" ? "asc" : "desc";
-            sortYearLabel.textContent = sortOrder === "desc" ? "Récent ↓" : "Ancien ↑";
+            sortYearLabel.textContent = sortOrder === "desc" ? "Récent" : "Ancien";
             renderProjectsGrid();
         });
     }
@@ -590,6 +746,15 @@ function setupProjectFilters() {
         });
     });
 
+    projectsGrid.querySelectorAll<HTMLElement>(".open-project-article-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const articleId = btn.getAttribute("data-open-article");
+            const post = blogPosts.find((b) => b.id === articleId);
+            if (post) openBlogPopup(post);
+        });
+    });
+
     document.querySelectorAll<HTMLElement>("[data-open-project]").forEach((btn) => {
         btn.addEventListener("click", () => {
             const projId = btn.getAttribute("data-open-project");
@@ -628,11 +793,12 @@ function setupProjectFilters() {
         });
     });
 
+    updateYearSelectUI();
     updateTechSelectUI();
 }
 
 /* =================================================================
-   3. GESTION DES ARTICLES DE BLOG (TRI TEMPOREL & FILTRE ANNUEL)
+   3. GESTION DES ARTICLES DE BLOG
 ================================================================== */
 let activeBlogYear = "Toutes";
 let blogSortOrder: "desc" | "asc" = "desc";
@@ -647,19 +813,13 @@ function setupBlogPosts() {
     function renderBlogsList() {
         if (!blogsList) return;
 
-        // Filtrage par année
         const filtered = blogPosts.filter((post) => {
             if (activeBlogYear === "Toutes") return true;
             return post.year === parseInt(activeBlogYear, 10);
         });
 
-        // Tri chronologique
         filtered.sort((a, b) => {
-            if (blogSortOrder === "desc") {
-                return b.timestamp - a.timestamp;
-            } else {
-                return a.timestamp - b.timestamp;
-            }
+            return blogSortOrder === "desc" ? b.timestamp - a.timestamp : a.timestamp - b.timestamp;
         });
 
         if (blogCountText) {
@@ -670,8 +830,8 @@ function setupBlogPosts() {
 
         if (filtered.length === 0) {
             blogsList.innerHTML = `
-                <div class="py-8 text-center text-xs text-text-muted">
-                    Aucun article pour cette année.
+                <div class="py-8 text-center text-sm text-text-muted">
+                    Aucun article pour cette année
                 </div>
             `;
             return;
@@ -682,22 +842,20 @@ function setupBlogPosts() {
                 (post) => `
             <article
                 data-blog-id="${post.id}"
-                class="blog-row py-2.5 sm:py-3 px-2 hover:bg-surface-card-hover transition-colors cursor-pointer group flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6"
+                class="blog-row py-4 px-3 hover:bg-surface transition-colors cursor-pointer group flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 sm:gap-8"
             >
-                <div class="space-y-1 max-w-2xl">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-sm sm:text-base font-semibold text-text-main group-hover:underline underline-offset-4">
-                            ${post.title}
-                        </h3>
-                    </div>
-                    <p class="text-xs sm:text-sm text-text-muted leading-relaxed">
+                <div class="space-y-1.5 max-w-2xl">
+                    <h3 class="text-base font-medium text-text-primary group-hover:underline underline-offset-4">
+                        ${post.title}
+                    </h3>
+                    <p class="text-sm text-text-secondary leading-5">
                         ${post.summary}
                     </p>
-                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    <div class="flex flex-wrap gap-1.5 pt-1">
                         ${post.tags
                             .map(
                                 (tag) => `
-                            <span class="px-2 py-0.2 rounded bg-surface border border-border-subtle font-mono text-[10px] text-text-dim">
+                            <span class="px-2 py-0.5 rounded bg-surface-raised border border-border-subtle font-mono text-xs text-text-muted">
                                 ${tag}
                             </span>
                         `
@@ -706,16 +864,15 @@ function setupBlogPosts() {
                     </div>
                 </div>
 
-                <div class="flex sm:flex-col sm:items-end justify-between gap-1 shrink-0 text-xs text-text-muted font-mono">
-                    <span class="text-text-light">${post.date}</span>
-                    <span class="text-text-dim text-[11px]">${post.readTime}</span>
+                <div class="flex sm:flex-col sm:items-end justify-between gap-1 shrink-0 text-xs font-mono tabular-nums">
+                    <span class="text-text-secondary">${post.date}</span>
+                    <span class="text-text-muted">${post.readTime}</span>
                 </div>
             </article>
         `
             )
             .join("");
 
-        // Réattacher les événements de clic sur les articles
         blogsList.querySelectorAll<HTMLElement>(".blog-row").forEach((row) => {
             row.addEventListener("click", () => {
                 const id = row.getAttribute("data-blog-id");
@@ -725,7 +882,6 @@ function setupBlogPosts() {
         });
     }
 
-    // Gestion des boutons de filtre par année
     blogYearButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
             const yr = btn.getAttribute("data-blog-year");
@@ -735,25 +891,23 @@ function setupBlogPosts() {
             blogYearButtons.forEach((b) => {
                 const isSelected = b.getAttribute("data-blog-year") === activeBlogYear;
                 b.className = isSelected
-                    ? "blog-year-btn px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer bg-text-main text-bg font-medium"
-                    : "blog-year-btn px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer text-text-muted hover:text-text-main";
+                    ? "blog-year-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer bg-surface-raised text-text-primary font-medium tabular-nums"
+                    : "blog-year-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer text-text-muted hover:text-text-primary tabular-nums";
             });
 
             renderBlogsList();
         });
     });
 
-    // Gestion du bouton de tri temporel
     if (sortBlogDateBtn && sortBlogDateLabel) {
         sortBlogDateBtn.addEventListener("click", () => {
             blogSortOrder = blogSortOrder === "desc" ? "asc" : "desc";
             sortBlogDateLabel.textContent =
-                blogSortOrder === "desc" ? "Plus récents ↓" : "Plus anciens ↑";
+                blogSortOrder === "desc" ? "Plus récents" : "Plus anciens";
             renderBlogsList();
         });
     }
 
-    // Connecter les articles initiaux côté serveur
     document.querySelectorAll<HTMLElement>(".blog-row").forEach((row) => {
         row.addEventListener("click", () => {
             const id = row.getAttribute("data-blog-id");
@@ -764,7 +918,7 @@ function setupBlogPosts() {
 }
 
 /* =================================================================
-   4. GESTION DE LA MODALE QUASI PLEIN ÉCRAN
+   4. GESTION DE LA MODALE
 ================================================================== */
 const modalBackdrop = document.getElementById("modalBackdrop");
 const modalCategory = document.getElementById("modalCategory");
@@ -776,30 +930,30 @@ function renderProjectVisual(view: ProjectView) {
     if (view.type === "terminal" || view.type === "code") {
         const safeCode = (view.content || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         return `
-            <div class="rounded-md bg-bg border border-border-subtle overflow-hidden">
-                <div class="px-4 py-2 bg-surface border-b border-border-subtle flex items-center justify-between">
-                    <span class="text-xs font-mono text-text-muted">${view.tabTitle}</span>
-                    <span class="text-[11px] font-mono text-text-dim">${
+            <div class="rounded-xl bg-bg-deep border border-border-subtle overflow-hidden">
+                <div class="px-4 h-10 bg-bg border-b border-border-subtle flex items-center justify-between">
+                    <span class="text-xs font-mono text-text-secondary">${view.tabTitle}</span>
+                    <span class="text-xs font-mono text-text-muted">${
                         view.type === "code" ? "Extrait source" : "Sortie console"
                     }</span>
                 </div>
-                <pre class="p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed text-text-light overflow-x-auto"><code>${safeCode}</code></pre>
+                <pre class="p-5 font-mono text-xs sm:text-[13px] leading-6 text-text-primary overflow-x-auto"><code>${safeCode}</code></pre>
             </div>
         `;
     } else {
         const steps = view.steps || [];
         return `
-            <div class="rounded-md bg-bg border border-border-subtle p-4 sm:p-6 space-y-4">
-                <div class="text-xs font-mono text-text-muted border-b border-border-subtle pb-2">
+            <div class="rounded-xl bg-bg-deep border border-border-subtle p-5 space-y-4">
+                <div class="text-xs font-mono text-text-secondary border-b border-border-divider pb-3">
                     ${view.tabTitle}
                 </div>
                 <div class="grid grid-cols-1 gap-3">
                     ${steps
                         .map(
                             (st) => `
-                        <div class="p-3.5 rounded bg-surface border border-border-subtle">
-                            <div class="text-xs sm:text-sm font-semibold text-text-main mb-1">${st.title}</div>
-                            <p class="text-xs text-text-muted leading-relaxed">${st.desc}</p>
+                        <div class="p-4 rounded-lg bg-surface border border-border-subtle space-y-1">
+                            <div class="text-sm font-medium text-text-primary">${st.title}</div>
+                            <p class="text-xs sm:text-sm text-text-secondary leading-5">${st.desc}</p>
                         </div>
                     `
                         )
@@ -813,8 +967,8 @@ function renderProjectVisual(view: ProjectView) {
 function openProjectPopup(project: Project) {
     if (!modalBackdrop || !modalCategory || !modalTitle || !modalContent) return;
 
-    modalCategory.textContent = `${project.type} • ${project.yearDisplay}`;
-    modalTitle.textContent = project.title;
+    modalCategory.textContent = `${project.type} · ${project.yearDisplay}`;
+    modalTitle.textContent = project.cleanTitle;
 
     let activeTabIndex = 0;
 
@@ -824,28 +978,30 @@ function openProjectPopup(project: Project) {
         modalContent.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-                <!-- Colonne gauche : Description détaillée, contexte & liens (5 cols) -->
+                <!-- Colonne gauche : Description, points clés & liens -->
                 <div class="lg:col-span-5 space-y-6">
-                    <div class="space-y-2">
+                    <div class="space-y-3">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-2 py-0.5 rounded text-[11px] font-mono uppercase font-semibold bg-surface-hover border border-border-subtle text-text-light">
+                            <span class="text-xs font-mono text-accent font-medium">
                                 ${project.type}
+                            </span>
+                            <span class="text-text-muted text-xs">·</span>
+                            <span class="text-xs font-mono text-text-muted tabular-nums">
+                                ${project.yearDisplay}
                             </span>
                             ${
                                 project.status
-                                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-accent-green/15 border border-accent-green/40 text-accent-green">${project.status}</span>`
+                                    ? `<span class="px-2 py-0.5 rounded bg-positive-soft border border-positive-border text-xs font-mono text-positive">${project.status}</span>`
                                     : ""
                             }
-                            <span class="text-xs font-mono text-text-muted">
-                                ${project.yearDisplay} — ${project.context}
-                            </span>
                         </div>
-                        <h2 class="text-2xl sm:text-3xl font-bold text-text-main">${project.title}</h2>
+                        <h2 class="text-2xl font-medium tracking-[-0.02em] text-text-primary">${project.cleanTitle}</h2>
+                        <p class="text-xs font-mono text-text-muted">${project.context}</p>
                         <div class="flex flex-wrap gap-1.5 pt-1">
                             ${project.tags
                                 .map(
                                     (t) => `
-                                <span class="px-2.5 py-0.5 rounded bg-surface-hover border border-border-subtle font-mono text-xs text-text-light">
+                                <span class="px-2 py-0.5 rounded bg-surface-raised border border-border-subtle font-mono text-xs text-text-secondary">
                                     ${t}
                                 </span>
                             `
@@ -855,21 +1011,21 @@ function openProjectPopup(project: Project) {
                     </div>
 
                     <div class="space-y-2">
-                        <h4 class="text-xs font-semibold uppercase tracking-wider text-text-muted">Présentation</h4>
-                        <p class="text-sm text-text-light leading-relaxed">
+                        <h4 class="text-xs font-mono text-text-muted">Présentation</h4>
+                        <p class="text-sm text-text-secondary leading-6">
                             ${project.fullDescription}
                         </p>
                     </div>
 
-                    <div class="space-y-2.5">
-                        <h4 class="text-xs font-semibold uppercase tracking-wider text-text-muted">Points clés &amp; Réalisations</h4>
-                        <ul class="space-y-2 text-xs sm:text-sm text-text-light">
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-mono text-text-muted">Points clés</h4>
+                        <ul class="space-y-2 text-sm text-text-secondary">
                             ${project.technicalDetails
                                 .map(
                                     (item) => `
-                                <li class="flex items-start gap-2.5">
-                                    <span class="text-text-muted mt-0.5">•</span>
-                                    <span class="leading-relaxed">${item}</span>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0"></span>
+                                    <span class="leading-5">${item}</span>
                                 </li>
                             `
                                 )
@@ -877,33 +1033,41 @@ function openProjectPopup(project: Project) {
                         </ul>
                     </div>
 
-                    <div class="pt-3 border-t border-border-subtle flex flex-wrap items-center gap-3">
+                    <div class="pt-4 border-t border-border-divider flex flex-wrap items-center gap-3">
                         ${
                             project.github
-                                ? `<a href="${project.github}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-md bg-text-main text-bg text-xs font-medium hover:opacity-90 transition-opacity">Code source / GitHub ↗</a>`
-                                : `<span class="px-3.5 py-2 rounded-md bg-surface-hover border border-border-subtle text-xs font-mono text-text-muted">${
+                                ? `<a href="${project.github}" target="_blank" rel="noopener noreferrer" class="btn-primary h-9 px-4 inline-flex items-center gap-2 text-xs">Code source GitHub</a>`
+                                : `<span class="h-9 px-3 inline-flex items-center rounded-lg bg-surface-raised border border-border-subtle text-xs font-mono text-text-muted">${
                                       project.visibilityLabel ?? "Code privé"
                                   }</span>`
                         }
-                        <a href="#stage-contact" id="modalDiscussBtn" class="px-4 py-2 rounded-md bg-surface border border-border-subtle hover:border-border-hover text-xs text-text-main transition-colors">
-                            En discuter / Contact →
+                        ${
+                            (() => {
+                                const linkedArticle = getArticleByProjectId(project.id);
+                                return linkedArticle
+                                    ? `<button type="button" id="modalOpenArticleBtn" data-article-id="${linkedArticle.id}" class="btn-secondary h-9 px-4 inline-flex items-center gap-1.5 text-xs cursor-pointer"><span>Lire l'article</span>${ARROW_RIGHT_SM_SVG}</button>`
+                                    : "";
+                            })()
+                        }
+                        <a href="#stage-contact" id="modalDiscussBtn" class="btn-secondary h-9 px-4 inline-flex items-center text-xs">
+                            En discuter
                         </a>
                     </div>
                 </div>
 
-                <!-- Colonne droite : Galerie d'aperçus / code / terminal (7 cols) -->
-                <div class="lg:col-span-7 space-y-3">
-                    <div class="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3">
+                <!-- Colonne droite : Vues techniques -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-bg-deep border border-border-subtle">
                         ${project.views
                             .map(
                                 (v, idx) => `
                             <button
                                 type="button"
                                 data-view-idx="${idx}"
-                                class="modal-tab-btn px-3 py-1.5 rounded text-xs font-mono transition-colors cursor-pointer ${
+                                class="modal-tab-btn px-3 h-7 rounded text-xs font-mono transition-colors cursor-pointer ${
                                     idx === activeTabIndex
-                                        ? "bg-text-main text-bg font-medium"
-                                        : "bg-surface text-text-muted border border-border-subtle hover:text-text-main"
+                                        ? "bg-surface-raised text-text-primary font-medium"
+                                        : "text-text-muted hover:text-text-primary"
                                 }"
                             >
                                 ${v.tabTitle}
@@ -928,6 +1092,15 @@ function openProjectPopup(project: Project) {
             });
         });
 
+        const openArticleBtn = modalContent.querySelector<HTMLButtonElement>("#modalOpenArticleBtn");
+        if (openArticleBtn) {
+            openArticleBtn.addEventListener("click", () => {
+                const articleId = openArticleBtn.getAttribute("data-article-id");
+                const post = blogPosts.find((b) => b.id === articleId);
+                if (post) openBlogPopup(post);
+            });
+        }
+
         const discussBtn = modalContent.querySelector("#modalDiscussBtn");
         if (discussBtn) {
             discussBtn.addEventListener("click", () => {
@@ -945,23 +1118,40 @@ function openBlogPopup(post: BlogPost) {
 
     modalCategory.textContent = "Article";
     modalTitle.textContent = post.title;
+    modalContent.scrollTop = 0;
+
+    const linkedProject = post.projectId
+        ? projects.find((p) => p.id === post.projectId)
+        : undefined;
 
     modalContent.innerHTML = `
         <article class="max-w-2xl mx-auto py-4 space-y-6">
-            <header class="space-y-3 border-b border-border-subtle pb-5">
-                <div class="flex items-center gap-3 text-xs font-mono text-text-muted">
+            <header class="space-y-3 border-b border-border-divider pb-6">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-text-muted tabular-nums">
                     <span>${post.date}</span>
-                    <span>•</span>
+                    <span>·</span>
                     <span>${post.readTime}</span>
+                    ${
+                        post.project
+                            ? `<span>·</span>${
+                                  linkedProject
+                                      ? `<button type="button" id="modalOpenProjectBtn" class="text-accent hover:underline underline-offset-4 cursor-pointer">${post.project}</button>`
+                                      : `<span class="text-text-secondary">${post.project}</span>`
+                              }`
+                            : ""
+                    }
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-text-main leading-tight">
+                <h1 class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-text-primary leading-tight">
                     ${post.title}
                 </h1>
+                <p class="text-sm text-text-secondary leading-6">
+                    ${post.summary}
+                </p>
                 <div class="flex flex-wrap gap-1.5 pt-1">
                     ${post.tags
                         .map(
                             (t) => `
-                        <span class="px-2 py-0.5 rounded bg-surface-hover border border-border-subtle font-mono text-[11px] text-text-light">
+                        <span class="px-2 py-0.5 rounded bg-surface-raised border border-border-subtle font-mono text-xs text-text-secondary">
                             ${t}
                         </span>
                     `
@@ -970,11 +1160,18 @@ function openBlogPopup(post: BlogPost) {
                 </div>
             </header>
 
-            <div class="text-sm sm:text-base leading-relaxed">
+            <div class="article-prose">
                 ${post.content}
             </div>
         </article>
     `;
+
+    const openProjectBtn = modalContent.querySelector<HTMLButtonElement>("#modalOpenProjectBtn");
+    if (openProjectBtn && linkedProject) {
+        openProjectBtn.addEventListener("click", () => {
+            openProjectPopup(linkedProject);
+        });
+    }
 
     modalBackdrop.classList.add("open");
 }
@@ -994,8 +1191,40 @@ window.addEventListener("keydown", (e) => {
 });
 
 /* =================================================================
-   5. OBSERVATION DES SECTIONS & COPIE D'EMAIL
+   5. NAVIGATION MOBILE, OBSERVATION DES SECTIONS, COPIE & THÈME
 ================================================================== */
+function setupMobileNav() {
+    const btn = document.getElementById("mobileMenuBtn");
+    const menu = document.getElementById("mobileNavMenu");
+    if (!btn || !menu) return;
+
+    function closeMenu() {
+        menu?.classList.add("hidden");
+        btn?.setAttribute("aria-expanded", "false");
+    }
+
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains("hidden");
+        menu.classList.toggle("hidden", !willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+
+    menu.querySelectorAll(".mobile-nav-link").forEach((link) => {
+        link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!menu.contains(e.target as Node) && !btn.contains(e.target as Node)) {
+            closeMenu();
+        }
+    });
+
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+    });
+}
+
 function setupScrollObserver() {
     const scrollContainer = document.getElementById("scrollContainer");
     const sections = document.querySelectorAll(".snap-section");
@@ -1026,7 +1255,6 @@ function setupScrollObserver() {
 
     sections.forEach((sec) => observer.observe(sec));
 
-    // Clic direct sur un segment de la mini-scrollbar
     sectionIndicators.forEach((ind) => {
         ind.addEventListener("click", (e) => {
             e.preventDefault();
@@ -1060,7 +1288,7 @@ function setupCopyEmail() {
             }
 
             const originalText = copyEmailBtn.textContent;
-            copyEmailBtn.textContent = "Copié !";
+            copyEmailBtn.textContent = "Copié";
             setTimeout(() => {
                 copyEmailBtn.textContent = originalText;
             }, 2000);
@@ -1088,7 +1316,8 @@ function setupThemeToggle() {
    INITIALISATION
 ================================================================== */
 setupThemeToggle();
-initCanvas3D();
+setupMobileNav();
+initSimulatorInstrument();
 setupProjectFilters();
 setupBlogPosts();
 setupScrollObserver();

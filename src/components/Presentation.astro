@@ -1,115 +1,144 @@
 ---
-import { profile, mathShapes } from "../data/portfolio";
+import { profile, simulatorModes } from "../data/portfolio";
 ---
 
-<section id="presentation" class="snap-section pt-14">
-    <div class="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
+<section id="presentation" class="snap-section pt-16">
+    <div class="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
 
-        <!-- GAUCHE : Animation 3D Canvas mathématique -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-center order-2 lg:order-1">
-            <div class="relative w-full max-w-[340px] sm:max-w-[400px] aspect-square rounded-lg border border-border-subtle bg-bg-canvas overflow-hidden flex items-center justify-center">
-                <canvas id="mathCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+        <!-- GAUCHE : Présentation calme, hiérarchie claire, deux actions -->
+        <div class="lg:col-span-6 flex flex-col items-start text-left gap-6 hero-enter">
 
-                <!-- Sélecteur de forme géométrique -->
-                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-text-muted pointer-events-none">
-                    <span id="shapeLabel" class="px-2 py-0.5 rounded bg-bg/80 border border-border-subtle">
-                        {mathShapes[0].label}
-                    </span>
-                    <div class="flex items-center gap-1 pointer-events-auto">
-                        {mathShapes.map((shape, index) => (
-                            <button
-                                type="button"
-                                data-shape={shape.id}
-                                class:list={[
-                                    "shape-btn px-2 py-0.5 rounded text-xs transition-colors font-medium",
-                                    index === 0
-                                        ? "bg-text-main text-bg"
-                                        : "bg-surface text-text-muted border border-border-subtle hover:text-text-main"
-                                ]}
-                            >
-                                {shape.shortName}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
+            <!-- Statut stage discret (un seul point statique, pas de pulsation) -->
+            <a
+                href="#stage-contact"
+                class="inline-flex items-center gap-2 text-xs font-mono text-text-secondary hover:text-text-primary transition-colors group"
+            >
+                <span class="w-2 h-2 rounded-full bg-positive shrink-0"></span>
+                <span>{profile.internship.badge}</span>
+                <svg class="w-4 h-4 text-text-muted group-hover:text-text-primary transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                </svg>
+            </a>
 
-        <!-- DROITE : Texte de présentation -->
-        <div class="lg:col-span-7 flex flex-col items-start text-left space-y-4 order-1 lg:order-2">
-
-            <!-- Nom & Titre du poste -->
-            <div class="space-y-1.5">
-                <h1 class="text-4xl sm:text-6xl font-bold text-text-main tracking-tight leading-none">
+            <!-- Nom & Titre -->
+            <div class="space-y-3">
+                <h1 class="text-4xl sm:text-6xl font-medium text-text-primary tracking-[-0.03em] leading-[1.04]">
                     {profile.name}
                 </h1>
-                <p class="text-lg sm:text-2xl font-medium text-text-muted tight-heading">
+                <p class="text-lg sm:text-xl font-normal text-text-secondary leading-7 max-w-xl">
                     {profile.headline}
                 </p>
             </div>
 
-            <!-- ENCART RECHERCHE DE STAGE HYPER VISIBLE DIRECTEMENT SOUS LE TITRE DU POSTE -->
-            <a
-                href="#stage-contact"
-                class="group w-full max-w-xl p-4 rounded-lg bg-surface border-2 border-accent-green/50 hover:border-accent-green hover:bg-surface-hover/80 transition-all shadow-sm hover:shadow-md cursor-pointer block text-left"
-                title="Cliquer pour voir l'objectif de stage et me contacter"
-            >
-                <div class="flex items-center justify-between gap-3 mb-1.5">
-                    <div class="flex items-center gap-2.5">
-                        <span class="relative flex h-3 w-3 shrink-0">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-green opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-3 w-3 bg-accent-green"></span>
-                        </span>
-                        <span class="text-xs sm:text-sm font-bold text-text-main group-hover:underline underline-offset-2">
-                            {profile.internship.headline}
-                        </span>
-                    </div>
-                    <span class="text-xs font-mono text-accent-green group-hover:translate-x-1 transition-transform shrink-0 hidden sm:inline-flex items-center gap-1">
-                        Objectif &amp; Contact ↓
-                    </span>
-                </div>
-                <p class="text-xs sm:text-sm text-text-light leading-relaxed">
-                    {profile.internship.details}
-                </p>
-                <div class="mt-2.5 flex items-center justify-between text-[11px] font-mono text-text-dim border-t border-border-subtle/80 pt-2">
-                    <span class="text-text-muted">{profile.internship.mobility} — {profile.internship.location}</span>
-                    <span class="text-accent-green sm:hidden">Voir détails ↓</span>
-                </div>
-            </a>
-
-            <!-- Courte présentation -->
-            <p class="text-sm sm:text-base text-text-muted leading-relaxed max-w-xl">
+            <!-- Paragraphe d'introduction -->
+            <p class="text-sm sm:text-[15px] text-text-secondary leading-6 max-w-lg">
                 {profile.intro}
             </p>
 
-            <!-- Boutons d'action -->
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#projets" class="px-5 py-2.5 rounded-md bg-text-main text-bg font-medium text-sm hover:opacity-90 transition-opacity">
-                    Voir mes projets &amp; stage
+            <!-- Une action primaire, une secondaire -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+                <a href="#projets" class="btn-primary h-11 px-5 inline-flex items-center justify-center text-sm">
+                    Voir les projets
                 </a>
-                <a href="#stage-contact" class="px-5 py-2.5 rounded-md bg-surface text-text-main border border-border-subtle hover:border-border-hover font-medium text-sm transition-colors">
-                    Me contacter / Stage
+                <a href="#stage-contact" class="btn-secondary h-11 px-5 inline-flex items-center justify-center text-sm">
+                    Stage 2027 &amp; contact
                 </a>
+            </div>
+        </div>
+
+        <!-- DROITE : Moment du hero — Démonstration interactive AoS vs SoA (Data-Oriented Design) -->
+        <div class="lg:col-span-6 hero-enter-delay">
+            <div class="rounded-2xl bg-surface border border-border-subtle p-4 flex flex-col gap-4">
+
+                <!-- En-tête de l'instrument -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-mono text-xs text-accent font-medium">DoD · NumPy</span>
+                        <span class="text-text-muted text-xs">/</span>
+                        <span id="simModeLabel" class="font-mono text-xs text-text-secondary truncate">
+                            {simulatorModes[0].label}
+                        </span>
+                    </div>
+
+                    <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-bg-deep border border-border-subtle">
+                        {simulatorModes.map((mode, index) => (
+                            <button
+                                type="button"
+                                data-sim-mode={mode.id}
+                                class:list={[
+                                    "sim-mode-btn px-2.5 h-7 rounded text-xs font-mono transition-colors cursor-pointer",
+                                    index === 0
+                                        ? "bg-surface-raised text-text-primary font-medium"
+                                        : "text-text-muted hover:text-text-primary"
+                                ]}
+                            >
+                                {mode.shortName}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <!-- Tracé oscilloscope Canvas (réponse transitoire & échantillonnage adaptatif) -->
+                <div class="relative w-full h-56 sm:h-64 rounded-lg bg-bg-deep border border-border-subtle overflow-hidden">
+                    <canvas id="simCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    <div
+                        id="simCursorReadout"
+                        class="pointer-events-none absolute top-3 right-3 px-2 py-1 rounded bg-surface/90 border border-border-subtle font-mono text-xs text-text-secondary tabular-nums"
+                    >
+                        t = 0,46 s · y(t) = 0,88
+                    </div>
+                </div>
+
+                <!-- Indicateurs d'architecture (AoS vs SoA, vectorisation & échantillonnage) -->
+                <div class="grid grid-cols-3 gap-3 pt-1">
+                    <div class="rounded-lg bg-bg-deep border border-border-subtle px-3 py-2.5">
+                        <div class="text-xs text-text-muted">Mémoire</div>
+                        <div id="simLayout" class="mt-1 font-mono text-sm sm:text-base font-medium text-text-primary">
+                            {simulatorModes[0].layoutLabel}
+                        </div>
+                    </div>
+                    <div class="rounded-lg bg-bg-deep border border-border-subtle px-3 py-2.5">
+                        <div class="text-xs text-text-muted">Exécution</div>
+                        <div id="simExec" class="mt-1 font-mono text-sm sm:text-base font-medium text-accent">
+                            {simulatorModes[0].execLabel}
+                        </div>
+                    </div>
+                    <div class="rounded-lg bg-bg-deep border border-border-subtle px-3 py-2.5">
+                        <div class="text-xs text-text-muted">Échantillonnage</div>
+                        <div id="simStep" class="mt-1 font-mono text-sm sm:text-base font-medium text-text-primary">
+                            {simulatorModes[0].stepLabel}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pied discret ouvrant la fiche technique -->
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-border-divider text-xs text-text-muted">
+                    <span class="font-mono">Stage · APEX Solutions · Python / NumPy / SciPy</span>
+                    <button
+                        type="button"
+                        data-open-project="stage-apex-solutions"
+                        class="inline-flex items-center gap-1.5 text-text-secondary hover:text-text-primary font-medium transition-colors cursor-pointer shrink-0"
+                    >
+                        <span>Voir la fiche</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M7 17 17 7"></path>
+                            <path d="M7 7h10v10"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
 
     </div>
 
-    <!-- BAS : Flèches d'invitation à descendre -->
-    <div class="pb-5 flex justify-center shrink-0">
-        <a href="#formations" aria-label="Descendre vers le parcours et les formations" class="group flex flex-col items-center gap-1.5 text-text-muted hover:text-text-main transition-colors">
-            <span class="text-xs text-text-muted group-hover:text-text-main transition-colors">Découvrir</span>
-            <div class="flex flex-col items-center -space-y-2">
-                <svg class="w-4 h-4 chevron-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-                <svg class="w-4 h-4 chevron-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-                <svg class="w-4 h-4 chevron-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-            </div>
+    <!-- Pied de section sobre (aucune animation en boucle) -->
+    <div class="pb-6 flex justify-center shrink-0">
+        <a href="#formations" aria-label="Aller à la section Parcours" class="inline-flex items-center gap-2 text-xs font-mono text-text-muted hover:text-text-primary transition-colors">
+            <span>Parcours</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+            </svg>
         </a>
     </div>
 </section>
