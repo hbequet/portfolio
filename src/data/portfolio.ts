@@ -25,11 +25,33 @@ export type Project = {
     categoryTag: string;
     tags: string[];
     context: string;
-    github: string;
-    demo: string;
+    github?: string;
+    demo?: string;
+    visibilityLabel?: string;
+    status?: "En cours";
     fullDescription: string;
     technicalDetails: string[];
     views: ProjectView[];
+};
+
+export type EducationItem = {
+    degree: string;
+    school: string;
+    period: string;
+    details: string;
+    status?: string;
+};
+
+export type ExperienceItem = {
+    role: string;
+    company: string;
+    location: string;
+    period: string;
+    duration: string;
+    status: string;
+    projectId: string;
+    summary: string;
+    highlights: string[];
 };
 
 export type TechItem = {
@@ -81,40 +103,90 @@ export type MathShape = {
 
 export const profile = {
     name: "Hugo Béquet",
-    headline: "Développeur backend, orienté performance.",
-    intro: "Étudiant en BUT informatique à Limoges, je conçois et développe des solutions logicielles sur mesure, robustes et orientées haute performance pour répondre à vos enjeux techniques.",
+    headline: "Développeur conception logicielle, performance & systèmes.",
+    intro: "Étudiant en 3ème année de BUT Informatique à l'IUT de Limoges (parcours Réalisation, conception et développement d'applications), je m'intéresse particulièrement à la conception logicielle, à l'architecture et à l'optimisation des performances.",
     internship: {
-        badge: "Recherche active de stage — 16 semaines dès le 22 février 2027",
-        title: "Objectif de stage (16 semaines dès le 22 février 2027)",
-        headline: "Recherche de stage de 16 semaines — À partir du 22 février 2027",
+        badge: "Recherche active de stage — 16 semaines du 22 février au 12 juin 2027",
+        title: "Objectif de stage (16 semaines — 22 février au 12 juin 2027)",
+        headline: "Recherche de stage de fin d'études (16 semaines) — 22 fév. au 12 juin 2027",
         details:
-            "Développement web fullstack / backend orienté performance logicielle et architecture propre, ou sujets systèmes, data et IA.",
-        duration: "16 semaines (février à juin 2027)",
+            "Conception logicielle, développement fullstack / backend ou problématiques techniques exigeantes en performance, systèmes et IA.",
+        duration: "16 semaines (22 février – 12 juin 2027)",
         startDate: "22 février 2027",
-        type: "Stage conventionné de 3ème année de BUT Informatique (IUT de Limoges)",
-        location: "Limoges, Nouvelle-Aquitaine, France entière ou Télétravail",
-        mobility: "Véhiculé (Permis B)",
+        type: "Stage de 3ème année de BUT Informatique — Parcours RCDA (IUT de Limoges)",
+        location: "Limoges / Chauray (Nouvelle-Aquitaine), France entière ou Télétravail",
+        mobility: "Permis B — Véhiculé",
     },
     contactIntro:
-        "Étudiant en 3ème année de BUT Informatique à l'IUT de Limoges, je recherche activement mon stage de fin d'études de 16 semaines à compter du 22 février 2027. Ouvert aux opportunités en développement web backend / fullstack, optimisation & performance, systèmes ou IA.",
+        "Étudiant en 3ème année de BUT Informatique à l'IUT de Limoges, je recherche un stage de fin d'études de 16 semaines du 22 février au 12 juin 2027 pour contribuer au développement, à l'architecture logicielle et à la résolution de problèmes complexes.",
     email: "bequet.hg@gmail.com",
     github: {
         url: "https://github.com/hbequet",
         handle: "github.com/hbequet",
-        description: "Code source de mes projets.",
+        description: "Dépôts publics de mes projets personnels.",
     },
     linkedin: {
-        url: "https://linkedin.com/in/hgbequet",
+        url: "https://www.linkedin.com/in/hgbequet",
         handle: "linkedin.com/in/hgbequet",
-        description: "Parcours à l'IUT de Limoges, stage chez APEX solutions et demande de CV.",
+        description: "Parcours à l'IUT de Limoges, stage chez APEX Solutions et prise de contact.",
     },
-    footer: "Hugo Béquet — Étudiant BUT Informatique (IUT de Limoges)",
+    footer: "Hugo Béquet — Étudiant en 3ème année de BUT Informatique (IUT de Limoges)",
+};
+
+export const educationList: EducationItem[] = [
+    {
+        degree: "BUT Informatique",
+        school: "IUT de Limoges",
+        period: "Septembre 2024 – Présent",
+        details: "Parcours : Réalisation, conception et développement d'applications.",
+        status: "3ème année en cours",
+    },
+    {
+        degree: "Baccalauréat Général",
+        school: "Lycée Saint-André à Niort",
+        period: "Septembre 2023 – Juin 2024",
+        details: "Spécialités : Mathématiques, Numérique et Sciences Informatiques (NSI).",
+    },
+];
+
+export const experienceHighlight: ExperienceItem = {
+    role: "Stagiaire Développeur Python (R&D)",
+    company: "APEX Solutions",
+    location: "Cambes",
+    period: "Avril – Juin 2026",
+    duration: "10 semaines",
+    status: "Stage de 2e année — terminé",
+    projectId: "stage-apex-tsunami",
+    summary:
+        "Développement en autonomie d'un MVP en Python (simulateur physique TSUNAMI) pour le calcul des impacts d'une explosion sous-marine (ondes directes/réfléchies et dynamique de la bulle de gaz).",
+    highlights: [
+        "Acquisition de la bibliographie technique en anglais sur les explosions sous-marines.",
+        "Temps d'exécution divisé par 150 (0,018 s en moyenne) via profiling cProfile, refonte Data-Oriented Design (AoS → SoA NumPy) et vectorisation SIMD.",
+        "Échantillonnage temporel adaptatif (jusqu'à 50 µs sur les pics) et résolution d'EOM avec SciPy (solve_ivp).",
+    ],
+};
+
+export const profileExtras = {
+    languages: [
+        { name: "Anglais", level: "Niveau B2 — courant technique" },
+    ],
+    softSkills: [
+        "Capacité d'analyse",
+        "Organisation et anticipation",
+        "Autonomie",
+        "Travail d'équipe",
+    ],
+    interests: [
+        { name: "Culture japonaise", detail: "Langue et société" },
+        { name: "Jeux vidéo", detail: "Créativité, game design" },
+    ],
 };
 
 export const navItems: NavItem[] = [
     { id: "presentation", label: "Présentation" },
-    { id: "projets", label: "Projets & Exp." },
-    { id: "technos", label: "Technos" },
+    { id: "formations", label: "Parcours" },
+    { id: "projets", label: "Projets" },
+    { id: "technos", label: "Compétences" },
     { id: "blogs", label: "Blogs" },
     { id: "contact", label: "Contact & Stage" },
 ];
@@ -128,28 +200,28 @@ export const mathShapes: MathShape[] = [
 export const projects: Project[] = [
     {
         id: "stage-apex-tsunami",
-        title: "Simulateur TSUNAMI | Pro",
-        cleanTitle: "Simulateur TSUNAMI",
+        title: "Simulateur physique TSUNAMI | Pro",
+        cleanTitle: "Simulateur physique TSUNAMI",
         type: "Pro",
         startYear: 2026,
         endYear: 2026,
-        yearDisplay: "2026",
-        kind: "Pro (Stage APEX solutions)",
+        yearDisplay: "Avril – Juin 2026",
+        kind: "Stage de 2e année (10 semaines) — APEX Solutions, Cambes",
         shortDesc:
-            "MVP d'un simulateur physique (TSUNAMI) en Python : temps d'exécution divisé par 150 (0,018 s) grâce au Data-Oriented Design (SoA NumPy) et SIMD.",
+            "MVP en Python pour le calcul des impacts d'une explosion sous-marine : temps d'exécution divisé par 150 (0,018 s) via DoD (SoA NumPy) et vectorisation SIMD.",
         categoryTag: "Python",
-        tags: ["Python", "NumPy", "SciPy", "Performance"],
+        tags: ["Python", "NumPy", "SciPy", "Panel", "cProfile", "Performance"],
         context:
-            "Stagiaire développeur Python (R&D) chez APEX solutions — Avril à juin 2026 (10 semaines)",
-        github: "https://linkedin.com/in/hgbequet",
-        demo: "https://linkedin.com/in/hgbequet",
+            "Stagiaire Développeur Python en autonomie chez APEX Solutions (Cambes) — Avril – Juin 2026 (10 semaines, terminé)",
+        visibilityLabel: "Code privé (entreprise)",
         fullDescription:
-            "Réalisation du MVP d'un simulateur physique (TSUNAMI) en Python à partir de documentation scientifique en anglais. Le travail a porté à la fois sur la modélisation physique (résolution des équations du mouvement) et sur l'optimisation drastique du moteur de calcul.",
+            "Développement d'un MVP en Python pour le simulateur physique TSUNAMI destiné à calculer les impacts d'une explosion sous-marine (propagation des ondes directes/réfléchies et dynamique de la bulle de gaz), à partir de la bibliographie technique en anglais fournie par l'entreprise.",
         technicalDetails: [
-            "Temps d'exécution de la simulation divisé par 150 (0,018 s en moyenne), grâce au profiling avec cProfile.",
-            "Refonte en Data-Oriented Design : passage d'un format AoS (Array of Structures) à une structure SoA (Structure of Arrays) avec NumPy.",
-            "Vectorisation (SIMD) et échantillonnage temporel adaptatif (précision jusqu'à 50 µs sur les pics).",
-            "Résolution des équations du mouvement avec SciPy (solve_ivp) et analyse de besoin à partir de documentation scientifique en anglais.",
+            "Analyse du sujet : acquisition de la bibliographie technique en anglais sur les explosions sous-marines.",
+            "Division par 150 du temps d'exécution (0,018 s en moyenne) via profilage de la pile d'appels (cProfile).",
+            "Refactoring architectural vers un paradigme Data-Oriented Design (DoD) : passage d'une structure AoS à une structure SoA via NumPy.",
+            "Optimisation algorithmique : vectorisation (SIMD) et échantillonnage temporel adaptatif (précision accrue jusqu'à 50 µs sur les pics).",
+            "Modélisation mathématique : intégration de solveurs complexes (SciPy solve_ivp) pour résoudre les équations différentielles de mouvement (EOM) et visualisation avec Panel.",
         ],
         views: [
             {
@@ -161,7 +233,7 @@ export const projects: Project[] = [
 [Refonte SoA + SIMD] Vectorisation NumPy activée
 [Adaptive Step] Précision dynamique : jusqu'à 50 µs sur les pics
 [Solver] SciPy solve_ivp terminé avec succès
-[Benchmark] Temps moyen mesuré : 0.018 s (Gain : x150.5)`,
+[Benchmark] Temps moyen mesuré : 0.018 s (Gain : x150)`,
             },
             {
                 tabTitle: "Extrait (SoA & Vectorisation)",
@@ -192,7 +264,7 @@ def compute_forces_vectorized(state: TsunamiStateSoA, k: float, damping: float):
                     },
                     {
                         title: "3. Échantillonnage adaptatif & SciPy",
-                        desc: "Résolution via solve_ivp avec un pas de temps adaptatif descendant jusqu'à 50 µs lors des pics physiques.",
+                        desc: "Résolution des équations différentielles de mouvement via solve_ivp avec un pas de temps adaptatif descendant jusqu'à 50 µs sur les pics.",
                     },
                 ],
             },
@@ -200,26 +272,25 @@ def compute_forces_vectorized(state: TsunamiStateSoA, k: float, damping: float):
     },
     {
         id: "erp-iut",
-        title: "ERP pour l'IUT | Universitaire",
-        cleanTitle: "ERP pour l'IUT",
+        title: "Projet ERP pour l'IUT de Limoges | Universitaire",
+        cleanTitle: "Projet ERP pour l'IUT",
         type: "Universitaire",
         startYear: 2024,
         endYear: 2026,
-        yearDisplay: "2024 — 2026",
-        kind: "Universitaire (IUT de Limoges)",
+        yearDisplay: "2024 – 2026",
+        kind: "SAÉ — Équipe agile (5 puis 10)",
         shortDesc:
-            "Plateforme fullstack de gestion des ressources administratives des professeurs de l'IUT, développée en équipe sur 2 ans (Vue.js, Spring Boot, MariaDB).",
+            "Plateforme web fullstack (Java Spring Boot, Vue.js, MariaDB) pour la gestion des ressources administratives des enseignants de l'IUT de Limoges, menée sur 2 ans.",
         categoryTag: "Spring Boot / Vue.js",
-        tags: ["Vue.js", "Spring Boot", "API REST", "MariaDB", "Java", "SQL"],
-        context: "Projet universitaire en équipe sur 2 ans — IUT de Limoges",
-        github: "https://github.com/hbequet",
-        demo: "https://github.com/hbequet",
+        tags: ["Java", "Spring Boot", "Vue.js", "API REST", "MariaDB", "JUnit", "SonarQube"],
+        context: "Projet académique (SAÉ) sur 2 ans — Développement backend et base de données en équipe agile (5 puis 10)",
+        visibilityLabel: "Code privé",
         fullDescription:
-            "Plateforme fullstack de gestion des ressources administratives des professeurs de l'IUT, développée en équipe sur 2 ans. J'ai participé à tout le cycle de vie (recueil des besoins, conception, développement, mise en production) sur le backend, le frontend et la base de données.",
+            "Conception et développement d'une plateforme web fullstack destinée à simplifier la gestion des ressources administratives des enseignants de l'IUT de Limoges. Projet piloté sur le cycle de vie complet pendant 2 ans jusqu'à la mise en production et la maintenance.",
         technicalDetails: [
-            "Conception et développement d'une API REST robuste avec Java / Spring Boot.",
-            "Interface utilisateur réactive développée en Vue.js pour la gestion quotidienne des services et ressources des enseignants.",
-            "Modélisation de la base de données relationnelle sous MariaDB et suivi complet du cycle de vie jusqu'à la mise en production.",
+            "Conception et développement fullstack (Java Spring Boot, Vue.js, API REST, MariaDB) d'un ERP interne utilisé pour la gestion administrative des ressources de l'IUT.",
+            "Pilotage du cycle de vie complet sur 2 ans : recueil des besoins clients, dossiers de conception, développement agile, mise en production et maintenance.",
+            "Mise en place de tests unitaires (JUnit), revues de code et contrôle continu de la qualité et de la maintenabilité via SonarQube.",
         ],
         views: [
             {
@@ -228,15 +299,15 @@ def compute_forces_vectorized(state: TsunamiStateSoA, k: float, damping: float):
                 steps: [
                     {
                         title: "1. Recueil des besoins & Conception",
-                        desc: "Échanges avec les enseignants de l'IUT, modélisation de la base MariaDB et définition des contrats d'API REST.",
+                        desc: "Échanges avec les enseignants de l'IUT, dossiers de conception, modélisation MariaDB et définition des contrats d'API REST.",
                     },
                     {
                         title: "2. Développement Backend & Frontend",
-                        desc: "Implémentation de la logique métier sous Spring Boot et création des vues interactives en Vue.js.",
+                        desc: "Implémentation du backend Java Spring Boot, de la base de données et des vues Vue.js en équipe agile.",
                     },
                     {
-                        title: "3. Qualité & Mise en production",
-                        desc: "Tests, revues de code en équipe (Git flow, Agile) et déploiement de l'application.",
+                        title: "3. Qualité SonarQube & Production",
+                        desc: "Tests unitaires JUnit, revues de code strictes sous SonarQube, déploiement en production et maintenance.",
                     },
                 ],
             },
@@ -260,44 +331,114 @@ public class ResourceController {
 }`,
             },
             {
-                tabTitle: "Build & Déploiement",
+                tabTitle: "Qualité & Tests",
                 type: "terminal",
-                content: `$ ./mvnw clean test package
-[INFO] Running unit & integration tests...
+                content: `$ ./mvnw clean test sonar:sonar
+[INFO] Running JUnit unit & integration tests...
 [INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Building jar: target/erp-iut-backend-1.0.0.jar
+[INFO] Quality Gate: PASSED (SonarQube)
 $ npm run build
 ✓ Vue.js production bundle generated successfully`,
             },
         ],
     },
     {
-        id: "ia-belote",
-        title: "IA qui apprend la Belote | Perso",
-        cleanTitle: "IA qui apprend la Belote",
+        id: "flapu2engine",
+        title: "Émulateur de Processeur (FlaPU2Engine) | Perso",
+        cleanTitle: "Émulateur de Processeur (FlaPU2Engine)",
         type: "Perso",
-        startYear: 2026,
-        endYear: 2026,
-        yearDisplay: "2026",
-        kind: "Perso",
+        startYear: 2024,
+        endYear: 2024,
+        yearDisplay: "Juillet – Août 2024",
+        kind: "Projet personnel (2 mois)",
         shortDesc:
-            "Un agent qui apprend seul à jouer à la Belote par renforcement. Environnement de jeu écrit en Rust, entraînement en Python/PyTorch reliés via Maturin.",
-        categoryTag: "Rust",
-        tags: ["Python", "Rust", "PyTorch", "Maturin"],
-        context:
-            "Projet personnel — Apprentissage par renforcement & Interopérabilité Rust/Python",
-        github: "https://github.com/hbequet",
-        demo: "https://github.com/hbequet",
+            "Émulateur en C++17 d'un processeur 8-bit (16 registres, > 65 Mo de mémoire, IVT 255 entrées) avec assembleur sur mesure, tests GoogleTest et débogueur ImGui.",
+        categoryTag: "C++17",
+        tags: ["C++17", "xmake", "ImGui", "GoogleTest", "nlohmann_json"],
+        context: "Projet personnel en autonomie — Juillet – Août 2024",
+        github: "https://github.com/hbequet/FlaPU2Engine",
         fullDescription:
-            "Un agent qui apprend seul à jouer à la Belote par renforcement. Pour maximiser le nombre de parties simulées par seconde, l'environnement de jeu complet et la vérification des règles sont écrits en Rust, tandis que l'entraînement du réseau de neurones est géré en Python avec PyTorch, les deux étant reliés nativement via Maturin (PyO3).",
+            "Développement complet en C++17 (premier projet dans ce langage) d'un émulateur de processeur 8-bit (16 registres, mémoire configurable au-delà de 65 Mo) capable d'interpréter et d'exécuter un langage d'assemblage conçu sur mesure, accompagné d'une interface de débogage ImGui.",
         technicalDetails: [
-            "Moteur de jeu de Belote ultra-rapide codé en Rust sans allocation superflue pour accélérer la génération d'épisodes.",
-            "Pont natif Rust <-> Python compilé avec Maturin pour exposer l'environnement directement aux tenseurs PyTorch.",
-            "Entraînement par renforcement (Self-Play) permettant à l'agent d'apprendre les stratégies de pli et d'atout.",
+            "Architecture complète d'un processeur virtuel en C++17 (registres, mémoire, pile d'appels, table de vecteurs d'interruptions IVT de 255 entrées avec masquage INT/IRT et 23 ports d'E/S bufferisés).",
+            "Build cross-platform configuré avec xmake (MSVC sous Windows et GCC sous Arch Linux).",
+            "Langage d'assemblage personnalisé avec préprocesseur (labels, macros define, résolution des ports, pseudo-instructions) validé par tests unitaires GoogleTest (gtest).",
+            "Interface graphique ImGui permettant d'émuler des périphériques (écran 1280×720, clavier, afficheurs) et de déboguer en temps réel (registres, mémoire, flags, fréquence d'horloge).",
         ],
         views: [
             {
-                tabTitle: "Binding Rust / Python (Maturin)",
+                tabTitle: "Cycle & Interruptions",
+                type: "code",
+                content: `void CPU::step() {
+    uint16_t instr = memory.read16(regs.pc);
+    regs.pc += 2;
+
+    uint8_t opcode = (instr >> 12) & 0x0F;
+    uint8_t regA   = (instr >> 8)  & 0x0F;
+    uint8_t imm8   = instr & 0xFF;
+
+    switch (opcode) {
+        case OP_LDI: regs.r[regA] = imm8; break;
+        case OP_ADD: alu_add(regA, imm8); break;
+        case OP_INT: mask_interrupts(); push_pc(); jump_ivt(imm8); break;
+        case OP_IRT: restore_pc(); unmask_interrupts(); break;
+    }
+}`,
+            },
+            {
+                tabTitle: "Build xmake & Tests gtest",
+                type: "terminal",
+                content: `$ xmake build && xmake run tests
+[xmake]: compiling.release src/cpu.cpp
+[xmake]: linking FlaPU2Engine (Windows MSVC / Arch Linux GCC)
+[==========] Running 18 tests from 4 test suites.
+[  PASSED  ] 18 tests.`,
+            },
+            {
+                tabTitle: "Architecture matérielle simulée",
+                type: "steps",
+                steps: [
+                    {
+                        title: "1. Cœur 8-bit & Interruptions",
+                        desc: "16 registres, mémoire > 65 Mo, IVT de 255 entrées avec masquage automatique jusqu'au retour IRT et 23 ports d'E/S.",
+                    },
+                    {
+                        title: "2. Préprocesseur & Assembleur",
+                        desc: "Résolution des labels, macros define, ports et pseudo-instructions avec validation continue sous GoogleTest.",
+                    },
+                    {
+                        title: "3. Débogueur temps réel ImGui",
+                        desc: "Visualisation des registres, de la mémoire et des flags avec périphériques émulés (écran 1280×720, file clavier, timer).",
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        id: "rl-belote",
+        title: "Reinforcement Learning — IA pour la Belote | Perso",
+        cleanTitle: "RL — IA pour la Belote",
+        type: "Perso",
+        startYear: 2025,
+        endYear: 2025,
+        yearDisplay: "Août 2025",
+        kind: "Projet personnel (1 mois)",
+        shortDesc:
+            "IA apprenant à jouer à la Belote par renforcement : moteur de règles en Rust exposé vers Python via Maturin (PyO3) et entraîné avec PyTorch.",
+        categoryTag: "Rust / PyTorch",
+        tags: ["Rust", "Python", "PyTorch", "Maturin"],
+        context: "Projet personnel en autonomie — Août 2025",
+        github: "https://github.com/hbequet/rl_belote",
+        fullDescription:
+            "Création d'une intelligence artificielle capable d'apprendre de manière autonome à jouer à la Belote par apprentissage par renforcement. L'environnement et les règles sont codés en Rust pour maximiser la vitesse de simulation, puis exposés à Python/PyTorch via Maturin (PyO3).",
+        technicalDetails: [
+            "Développement du moteur de règles et de simulation du jeu de Belote en Rust pour maximiser la vitesse d'exécution des parties d'entraînement.",
+            "Exposition de l'environnement Rust vers Python via Maturin (PyO3) et entraînement du modèle de décision avec PyTorch.",
+            "Découplage de l'apprentissage entre phase d'enchère et phase de jeu grâce à un modèle heuristique initial pour stabiliser la convergence des deux modèles.",
+        ],
+        views: [
+            {
+                tabTitle: "Binding Rust / Python (PyO3)",
                 type: "code",
                 content: `#[pyclass]
 pub struct BeloteEnv {
@@ -323,155 +464,210 @@ impl BeloteEnv {
                 type: "terminal",
                 content: `$ maturin develop --release
 📦 Built wheel for abi3 Python ≥ 3.10
-🛠 Installed belote_rust_env-0.1.0
-$ python train_agent.py --episodes 500000
-[Rust Env] Simulation : ~48 000 parties/sec
-[Epoch 50] Winrate vs Heuristic Bot : 74.2% | Loss : 0.041`,
+🛠 Installed rl_belote-0.1.0
+$ python train_agent.py
+[Rust Env] Simulation haute fréquence active
+[Phase Jeu] Bootstrapping via heuristique pour stabiliser l'enchère
+[Result] Modèles d'enchère et de jeu convergents`,
             },
             {
                 tabTitle: "Architecture hybride",
                 type: "steps",
                 steps: [
                     {
-                        title: "1. Simulation haute performance en Rust",
-                        desc: "Représentation compacte des cartes et des plis en Rust pour éviter le surcoût de l'interpréteur Python.",
+                        title: "1. Simulation rapide en Rust",
+                        desc: "Moteur de règles complet en Rust pour exécuter un grand volume de parties sans surcoût Python.",
                     },
                     {
-                        title: "2. Pont natif avec Maturin",
-                        desc: "Compilation du crate Rust en module Python importable directement sans sérialisation coûteuse.",
+                        title: "2. Interopérabilité Maturin (PyO3)",
+                        desc: "Compilation en module Python natif directement exploitable par PyTorch.",
                     },
                     {
-                        title: "3. Réseau de neurones PyTorch",
-                        desc: "Apprentissage par renforcement sur les états de jeu retournés par le moteur Rust.",
+                        title: "3. Stratégie d'entraînement en 2 phases",
+                        desc: "Amorçage de la phase de jeu par une heuristique afin d'éviter le blocage mutuel entre enchères et jeu de la carte.",
                     },
                 ],
             },
         ],
     },
     {
-        id: "emulateur-cpu",
-        title: "Émulateur de processeur | Perso",
-        cleanTitle: "Émulateur de processeur",
-        type: "Perso",
-        startYear: 2025,
-        endYear: 2026,
-        yearDisplay: "2025 — 2026",
-        kind: "Perso",
+        id: "projet-latice",
+        title: "Projet Latice | Universitaire",
+        cleanTitle: "Projet Latice",
+        type: "Universitaire",
+        startYear: 2024,
+        endYear: 2024,
+        yearDisplay: "Avril – Juin 2024",
+        kind: "Projet académique — Équipe de 4",
         shortDesc:
-            "Émulateur complet pour une architecture que j'ai conçue, avec son propre langage d'assemblage capable d'exécuter des programmes écrits sur mesure.",
-        categoryTag: "C++",
-        tags: ["C++", "xmake", "Bas niveau"],
-        context: "Projet personnel — Architecture des ordinateurs & C++",
-        github: "https://github.com/hbequet",
-        demo: "https://github.com/hbequet",
+            "Application de bureau en Java et JavaFX pour jouer à une variante personnalisée du jeu de plateau Latice, structurée selon une architecture MVC testée sous JUnit.",
+        categoryTag: "Java / JavaFX",
+        tags: ["Java", "JavaFX", "JUnit", "MVC"],
+        context: "Projet académique en équipe de 4 (développement fullstack) — Avril – Juin 2024",
+        visibilityLabel: "Code privé",
         fullDescription:
-            "Émulateur complet écrit en C++ pour une architecture processeur que j'ai conçue de bout en bout. Il inclut son propre jeu d'instructions (ISA), un assembleur convertissant le code source en bytecode binaire, et une machine virtuelle exécutant les cycles Fetch-Decode-Execute.",
+            "Conception et développement d'une application de bureau permettant de jouer à une variante personnalisée du jeu de plateau Latice, avec une séparation stricte entre le moteur de règles et les interfaces d'affichage.",
         technicalDetails: [
-            "Définition d'une architecture sur mesure : registres généraux, compteur ordinal (PC), pointeur de pile (SP) et drapeaux d'état (Zero, Carry, Sign).",
-            "Assembleur intégré traduisant les mnémoniques personnalisés et les labels de saut en code machine.",
-            "Système de build configuré avec xmake et outils d'inspection pas-à-pas de la mémoire et des registres.",
+            "Développement de la logique métier et des règles du jeu en Java avec couverture de tests unitaires sous JUnit.",
+            "Réalisation de l'interface graphique interactive avec JavaFX.",
+            "Séparation stricte entre le moteur de règles et l'affichage (JavaFX / terminal) via une architecture MVC et des EventHandler.",
         ],
         views: [
             {
-                tabTitle: "Cycle Fetch-Decode-Execute",
+                tabTitle: "Architecture MVC",
+                type: "steps",
+                steps: [
+                    {
+                        title: "1. Modèle & Règles métier (Java)",
+                        desc: "Implémentation du plateau, des tuiles et des validations de coups en Java pur, indépendamment de l'interface.",
+                    },
+                    {
+                        title: "2. Contrôleurs & EventHandler",
+                        desc: "Découplage strict permettant d'alimenter aussi bien la vue JavaFX que l'affichage terminal.",
+                    },
+                    {
+                        title: "3. Tests unitaires JUnit",
+                        desc: "Vérification automatisée des règles du jeu et des cas limites.",
+                    },
+                ],
+            },
+            {
+                tabTitle: "Extrait EventHandler MVC",
                 type: "code",
-                content: `void CPU::step() {
-    uint16_t instr = memory.read16(regs.pc);
-    regs.pc += 2;
+                content: `public class TileClickHandler implements EventHandler<MouseEvent> {
+    private final GameController controller;
+    private final int row;
+    private final int col;
 
-    uint8_t opcode = (instr >> 12) & 0x0F;
-    uint8_t regA   = (instr >> 8)  & 0x0F;
-    uint8_t imm8   = instr & 0xFF;
-
-    switch (opcode) {
-        case OP_LDI: regs.r[regA] = imm8; break;
-        case OP_ADD: alu_add(regA, imm8); break;
-        case OP_JNZ: if (!flags.zero) regs.pc = imm8; break;
-        case OP_HLT: running = false; break;
+    @Override
+    public void handle(MouseEvent event) {
+        controller.playSelectedTile(row, col);
     }
 }`,
             },
+        ],
+    },
+    {
+        id: "streaming-nosql",
+        title: "Streaming vidéo — Architecture NoSQL | Universitaire",
+        cleanTitle: "Plateforme de streaming vidéo — Architecture NoSQL",
+        type: "Universitaire",
+        startYear: 2026,
+        endYear: 2027,
+        yearDisplay: "Fin 2026 – Début 2027",
+        kind: "Module R5.10 NoSQL — En cours",
+        status: "En cours",
+        shortDesc:
+            "Conception d'architecture NoSQL polyglotte réalisée (MongoDB, Cassandra, Redis, Neo4j, Elasticsearch) pour une plateforme mondiale de streaming ; prototype web React/Tailwind en cours de réalisation.",
+        categoryTag: "NoSQL / Distribué",
+        tags: ["NoSQL", "MongoDB", "Cassandra", "Redis", "Neo4j", "React", "Tailwind CSS"],
+        context: "Projet académique (Module R5.10 NoSQL) — Dossier d'architecture terminé, prototype web en cours de réalisation (avant février 2027)",
+        visibilityLabel: "En cours de développement",
+        fullDescription:
+            "Conception de l'architecture de données NoSQL d'une plateforme de streaming vidéo à dimension mondiale (plusieurs millions de comptes, dizaines de milliers de connexions simultanées et millions d'événements d'historique par jour). Le dossier d'architecture est terminé et un prototype web fonctionnel (React, Tailwind CSS) est en cours de réalisation.",
+        technicalDetails: [
+            "Architecture réalisée : persistance polyglotte adaptée aux volumétries — MongoDB (comptes et catalogue), Apache Cassandra (historique et événements à fort débit), Redis (sessions, cache et reprise de lecture), Neo4j (recommandations par graphe) et Elasticsearch.",
+            "Architecture réalisée : stratégies de partitionnement (répartition géographique, consistent hashing, clés par utilisateur), réplication multi-datacenter (RF = 3, Replica Set) et arbitrages CAP par fonctionnalité (CP pour comptes/favoris, AP pour catalogue/lecture/recommandations).",
+            "En cours de réalisation : développement d'un prototype web (React, Tailwind CSS) couvrant la gestion des utilisateurs, le catalogue, l'historique et une fonctionnalité avancée (prévu avant février 2027).",
+        ],
+        views: [
             {
-                tabTitle: "Compilation xmake & Exécution",
-                type: "terminal",
-                content: `$ xmake build && xmake run cpu_emu programs/fibonacci.asm
-[xmake]: compiling.release src/cpu.cpp
-[xmake]: linking cpu_emu
-[Assembler] 24 instructions assemblées (48 octets)
-[CPU] Exécution démarrée à PC = 0x0000
-[CPU] R0 = 55 (10e terme de Fibonacci) — Halted en 64 cycles.`,
-            },
-            {
-                tabTitle: "Conception de l'architecture",
+                tabTitle: "Persistance polyglotte (Réalisé)",
                 type: "steps",
                 steps: [
                     {
-                        title: "1. Spécification de l'ISA",
-                        desc: "Choix du format d'encodage des instructions, des modes d'adressage et des opérations arithmétiques et logiques.",
+                        title: "MongoDB — Comptes & Catalogue",
+                        desc: "Stockage documentaire des profils et métadonnées hétérogènes avec Replica Set et cohérence forte (CP) sur les comptes/favoris.",
                     },
                     {
-                        title: "2. Écriture de l'assembleur",
-                        desc: "Analyse lexicale du code assembleur, résolution des étiquettes (labels) et génération de la ROM binaire.",
+                        title: "Apache Cassandra — Historique & Événements",
+                        desc: "Ingestion à fort débit d'écriture avec consistent hashing et réplication multi-datacenter (RF = 3, priorité AP).",
                     },
                     {
-                        title: "3. Émulation du chemin de données",
-                        desc: "Simulation fidèle des registres, de l'ALU et de la mémoire vive en C++.",
+                        title: "Redis & Neo4j & Elasticsearch",
+                        desc: "Latence milliseconde pour les sessions et la reprise de lecture (Redis), recommandations par graphe (Neo4j) et recherche catalogue (Elasticsearch).",
+                    },
+                    {
+                        title: "En cours — Prototype web React / Tailwind CSS",
+                        desc: "Implémentation en cours de réalisation avant février 2027 (non encore déployé).",
                     },
                 ],
+            },
+            {
+                tabTitle: "Arbitrages CAP & Sharding",
+                type: "terminal",
+                content: `[Architecture R5.10 - Dossier terminé]
+- Comptes & Favoris  -> CP (Cohérence forte, MongoDB Replica Set)
+- Catalogue & Search -> AP (Disponibilité prioritaire, Elasticsearch / MongoDB)
+- Historique events  -> AP (Cassandra, RF=3, Consistent Hashing)
+- Sessions & Reprise -> Redis (Cache en mémoire, latence < 1 ms)
+- Recommandations    -> Neo4j (Graphe relationnel, cohérence éventuelle)
+
+[Statut Prototype Web : EN COURS]
+- Stack prévue : React + Tailwind CSS (avant février 2027)`,
             },
         ],
     },
     {
-        id: "cpu-redstone",
-        title: "Processeur en redstone | Perso",
-        cleanTitle: "Processeur en redstone",
+        id: "homelab-nixos",
+        title: "Homelab auto-hébergé sous NixOS | Perso",
+        cleanTitle: "Homelab auto-hébergé sous NixOS",
         type: "Perso",
-        startYear: 2023,
-        endYear: 2025,
-        yearDisplay: "2023 — 2025",
-        kind: "Perso",
+        startYear: 2026,
+        endYear: 2026,
+        yearDisplay: "Été 2026 (continu)",
+        kind: "Projet personnel — Infrastructure & Auto-hébergement",
         shortDesc:
-            "Un CPU fonctionnel construit de zéro dans Minecraft, qui exécute des programmes.",
-        categoryTag: "Bas niveau / Redstone",
-        tags: ["Minecraft", "Redstone", "Architecture CPU"],
-        context: "Projet personnel — Logique combinatoire & séquentielle",
-        github: "https://github.com/hbequet",
-        demo: "https://github.com/hbequet",
+            "Serveur personnel auto-hébergé sous NixOS géré de manière déclarative via Nix Flakes, regroupant une dizaine de services modulaires sans collisions de ports.",
+        categoryTag: "NixOS / IaC",
+        tags: ["NixOS", "Nix", "Linux", "Docker", "Forgejo", "Pi-hole"],
+        context: "Projet personnel — Administration système & configuration déclarative (Été 2026, maintenance continue)",
+        visibilityLabel: "Code privé",
         fullDescription:
-            "Un processeur entièrement fonctionnel construit porte logique par porte logique dans Minecraft à l'aide de la Redstone. Ce projet m'a permis de manipuler concrètement l'électronique numérique : additionneurs binaires, banc de registres, décodage d'instructions et synchronisation d'horloge.",
+            "Mise en place et maintenance d'un serveur personnel auto-hébergé sous NixOS géré de manière déclarative via Nix Flakes, regroupant une dizaine de services quotidiens (forge Git, DNS local, synchronisation de fichiers, multimédia et gestion de conteneurs).",
         technicalDetails: [
-            "Unité Arithmétique et Logique (ALU) construite à partir de portes NAND, XOR et d'additionneurs complets avec propagation de retenue.",
-            "Banc de registres adressables, mémoire programme (ROM) et compteur ordinal (Program Counter) avec branchements conditionnels.",
-            "Synchronisation matérielle des bus de données et d'instructions pour exécuter de vrais programmes.",
+            "Configuration déclarative et reproductible d'un serveur Linux sous NixOS (Nix Flakes) hébergeant une dizaine de services (Forgejo, Pi-hole, Portainer/Docker, Syncthing, FileBrowser, Jellyfin, Homepage).",
+            "Structuration modulaire de l'infrastructure (un fichier .nix indépendant par service) versionnée sous Git.",
+            "Implémentation d'un mécanisme d'attribution dynamique des ports entre les définitions de services pour éviter les collisions de configuration.",
         ],
         views: [
             {
-                tabTitle: "Architecture matérielle",
+                tabTitle: "Architecture modulaire Nix",
                 type: "steps",
                 steps: [
                     {
-                        title: "1. Portes logiques & ALU",
-                        desc: "Construction des additionneurs binaires et des opérations logiques bit-à-bit en Redstone.",
+                        title: "1. Flake central & Déclaratif",
+                        desc: "Entrée unique flake.nix garantissant une configuration système reproductible et versionnée sous Git.",
                     },
                     {
-                        title: "2. Registres & Mémoire",
-                        desc: "Verrous D (D-Latches) pour stocker les variables et multiplexeurs pour router les bus de données.",
+                        title: "2. Modules .nix par service",
+                        desc: "Isolation de Forgejo, Pi-hole, Portainer, Syncthing, FileBrowser, Jellyfin et Homepage dans des fichiers dédiés.",
                     },
                     {
-                        title: "3. Unité de contrôle & Horloge",
-                        desc: "Décodage des opcodes depuis la ROM et cadencement précis pour éviter les aléas de propagation.",
+                        title: "3. Attribution dynamique des ports",
+                        desc: "Résolution centralisée des ports entre services pour supprimer les conflits réseau lors des ajouts ou mises à jour.",
                     },
                 ],
             },
             {
-                tabTitle: "Programme binaire exécuté",
-                type: "terminal",
-                content: `Adresse | Binaire    | Mnémonique | Action matérielle
---------+------------+------------+----------------------------------------
-0x00    | 0001 0001  | LDI R1, 1  | Charge la constante 1 dans le registre 1
-0x01    | 0001 0010  | LDI R2, 1  | Charge la constante 1 dans le registre 2
-0x02    | 0010 0001  | ADD R1, R2 | ALU : R1 <- R1 + R2 (Mise à jour des flags)
-0x03    | 0101 0010  | JMP 0x02   | Boucle matérielle sur le compteur ordinal`,
+                tabTitle: "Extrait Flake NixOS",
+                type: "code",
+                content: `{
+  description = "Homelab NixOS déclaratif";
+
+  outputs = { self, nixpkgs, ... }: {
+    nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        ./hosts/homelab/configuration.nix
+        ./services/forgejo.nix
+        ./services/pihole.nix
+        ./services/syncthing.nix
+        ./services/portainer.nix
+      ];
+    };
+  };
+}`,
             },
         ],
     },
@@ -515,48 +711,48 @@ export const allProjectTechnologies: TechWithCount[] = Array.from(
 
 export const techColumns: TechColumn[] = [
     {
-        title: "Backend",
+        title: "Langages & Backend",
         items: [
             {
                 name: "Java & Spring Boot",
-                desc: "API REST, architecture N-tiers, projet ERP sur 2 ans",
+                desc: "API REST, architecture MVC, projet ERP IUT sur 2 ans",
                 filterTag: "Spring Boot",
                 count: "ERP IUT",
             },
             {
-                name: "Python & FastAPI",
-                desc: "R&D, calcul scientifique, API backend, automatisation",
+                name: "Python",
+                desc: "R&D calcul scientifique (TSUNAMI), scripts et IA",
                 filterTag: "Python",
                 count: "Stage + IA",
             },
             {
-                name: "PHP",
-                desc: "Développement web backend & apprentissage de Symfony",
-                filterTag: "PHP",
-                count: "BUT",
-            },
-            {
-                name: "Node.js",
-                desc: "Services web et outils backend JavaScript",
-                filterTag: "Node.js",
-                count: "Web",
+                name: "Kotlin, Bash & SQL",
+                desc: "Développement applicatif, scripting Linux et requêtage",
+                filterTag: "Linux",
+                count: "BUT / Infra",
             },
         ],
     },
     {
-        title: "Frontend",
+        title: "Frontend & Interfaces",
         items: [
             {
                 name: "Vue.js",
-                desc: "Interfaces réactives, composants, gestion d'état (ERP IUT)",
+                desc: "Interfaces web réactives (ERP IUT de Limoges)",
                 filterTag: "Vue.js",
                 count: "1 projet",
             },
             {
-                name: "React",
-                desc: "Applications web SPA et composants déclaratifs",
+                name: "React & Tailwind CSS",
+                desc: "Prototype web en cours (plateforme streaming NoSQL)",
                 filterTag: "React",
-                count: "Web",
+                count: "En cours",
+            },
+            {
+                name: "JavaFX & ImGui",
+                desc: "Interfaces desktop MVC (Latice) et débogueur CPU",
+                filterTag: "ImGui",
+                count: "2 projets",
             },
         ],
     },
@@ -564,77 +760,77 @@ export const techColumns: TechColumn[] = [
         title: "Bases de données",
         items: [
             {
-                name: "SQL / MariaDB / MySQL",
-                desc: "Modélisation relationnelle, requêtes complexes, production",
+                name: "MariaDB & MySQL",
+                desc: "Modélisation relationnelle et production (ERP IUT)",
                 filterTag: "MariaDB",
                 count: "ERP IUT",
             },
             {
-                name: "PostgreSQL",
-                desc: "Bases relationnelles avancées et intégrité transactionnelle",
-                filterTag: "SQL",
+                name: "PostgreSQL & SQL Server",
+                desc: "Bases relationnelles, intégrité et requêtes avancées",
+                filterTag: "MariaDB",
                 count: "SGBD",
             },
             {
-                name: "MongoDB & Redis",
-                desc: "Stockage NoSQL orienté documents et cache clé-valeur en mémoire",
+                name: "MongoDB & NoSQL",
+                desc: "Cassandra, Redis, Neo4j, Elasticsearch (CAP, sharding)",
                 filterTag: "NoSQL",
-                count: "NoSQL",
+                count: "En cours",
             },
         ],
     },
     {
-        title: "DevOps & qualité",
+        title: "DevOps, Build & Qualité",
         items: [
             {
-                name: "Docker",
-                desc: "Conteneurisation et environnements reproductibles",
+                name: "Nix / NixOS (Flakes)",
+                desc: "Configuration déclarative Linux et homelab auto-hébergé",
+                filterTag: "NixOS",
+                count: "Homelab",
+            },
+            {
+                name: "Docker & VirtualBox",
+                desc: "Conteneurisation (Portainer) et virtualisation",
                 filterTag: "Docker",
                 count: "Infra",
             },
             {
-                name: "Git, GitHub Actions, GitLab CI",
-                desc: "Git flow, intégration continue, revues de code",
-                filterTag: "Git",
-                count: "CI/CD",
-            },
-            {
-                name: "SonarQube & TDD",
-                desc: "Qualité logicielle, analyse statique et tests unitaires",
-                filterTag: "TDD",
+                name: "Git, CI/CD & SonarQube",
+                desc: "Qualité de code, revues et intégration continue",
+                filterTag: "SonarQube",
                 count: "Qualité",
             },
             {
-                name: "Linux",
-                desc: "Arch Linux (Hyprland), CachyOS, Bash, Neovim au quotidien",
-                filterTag: "Linux",
-                count: "Quotidien",
+                name: "JUnit, GoogleTest & xmake",
+                desc: "Tests unitaires Java/C++ et builds cross-platform",
+                filterTag: "JUnit",
+                count: "Tests",
             },
         ],
     },
     {
-        title: "Bas niveau, perf & IA",
+        title: "Bas niveau, Perf & IA",
         items: [
             {
-                name: "C++",
-                desc: "Émulateur de processeur sur mesure, xmake, gestion mémoire",
-                filterTag: "C++",
+                name: "C++17 (MSVC / GCC)",
+                desc: "Émulateur de processeur 8-bit, nlohmann_json, gestion mémoire",
+                filterTag: "C++17",
                 count: "1 projet",
             },
             {
-                name: "Rust",
-                desc: "Moteur de jeu haute performance, interopérabilité Python (Maturin)",
+                name: "Rust & Maturin (PyO3)",
+                desc: "Moteur de simulation haute fréquence et pont Python",
                 filterTag: "Rust",
                 count: "1 projet",
             },
             {
-                name: "NumPy & SciPy",
+                name: "NumPy, SciPy, Panel, cProfile",
                 desc: "Data-Oriented Design (SoA), vectorisation SIMD, solve_ivp",
                 filterTag: "NumPy",
                 count: "Stage R&D",
             },
             {
-                name: "PyTorch",
+                name: "PyTorch (RL)",
                 desc: "Apprentissage par renforcement (agent Belote)",
                 filterTag: "PyTorch",
                 count: "1 projet",
@@ -648,11 +844,15 @@ export const techColumns: TechColumn[] = [
 ================================================================== */
 export const learning: LearningConfig = {
     enabled: true,
-    label: "En cours d'apprentissage & Veille :",
+    label: "En cours & Veille technique :",
     items: [
         {
-            tech: "Symfony",
-            note: "Projet backend à venir",
+            tech: "Architecture NoSQL & React/Tailwind",
+            note: "Prototype streaming en cours (Module R5.10)",
+        },
+        {
+            tech: "NixOS / IaC",
+            note: "Maintenance continue du homelab",
         },
     ],
 };
@@ -669,11 +869,11 @@ export const blogPosts: BlogPost[] = [
         readTime: "6 min de lecture",
         title: "Comment j'ai divisé par 150 le temps d'exécution d'un simulateur en Python",
         summary:
-            "Retour sur mon stage R&D chez APEX solutions : profiling avec cProfile, passage d'une architecture AoS à SoA avec NumPy et vectorisation SIMD.",
+            "Retour sur mon stage R&D chez APEX Solutions : profiling avec cProfile, passage d'une architecture AoS à SoA avec NumPy et vectorisation SIMD.",
         tags: ["Python", "NumPy", "Performance", "Data-Oriented Design"],
         content: `
             <p class="text-text-light leading-relaxed mb-4">
-                Lors de mon stage de 10 semaines chez APEX solutions (avril – juin 2026), j'ai conçu le MVP du simulateur physique <strong>TSUNAMI</strong> en Python à partir de publications scientifiques en anglais. La première version fonctionnelle mettait plus de 2,7 secondes par exécution, ce qui était trop lent pour des analyses itératives.
+                Lors de mon stage de 10 semaines chez APEX Solutions (avril – juin 2026), j'ai conçu le MVP du simulateur physique <strong>TSUNAMI</strong> en Python à partir de publications scientifiques en anglais. La première version fonctionnelle mettait plus de 2,7 secondes par exécution, ce qui était trop lent pour des analyses itératives.
             </p>
             <h4 class="text-base font-semibold text-text-main mt-6 mb-2">1. Mesurer avant d'optimiser avec cProfile</h4>
             <p class="text-text-light leading-relaxed mb-4">
@@ -706,22 +906,22 @@ export const blogPosts: BlogPost[] = [
         `,
     },
     {
-        id: "blog-cpu-redstone-emulateur",
+        id: "blog-cpu-emulateur",
         date: "Mars 2026",
         year: 2026,
         timestamp: new Date("2026-03-01").getTime(),
         readTime: "5 min de lecture",
-        title: "De portes logiques dans Minecraft à un émulateur de CPU en C++",
+        title: "Concevoir un émulateur de processeur 8-bit et son assembleur en C++17",
         summary:
-            "Ce que la construction d'un processeur en Redstone m'a appris sur le fonctionnement réel d'une architecture et d'un jeu d'instructions.",
-        tags: ["C++", "Architecture CPU", "Minecraft", "Redstone"],
+            "Retour sur FlaPU2Engine : table de vecteurs d'interruptions, ports d'E/S, préprocesseur assembleur et débogueur temps réel sous ImGui.",
+        tags: ["C++17", "xmake", "ImGui", "GoogleTest"],
         content: `
             <p class="text-text-light leading-relaxed mb-4">
-                Construire un processeur de zéro dans Minecraft oblige à visualiser physiquement chaque bit qui circule entre les registres, l'ALU et la mémoire programme. Le moindre problème de synchronisation d'horloge se voit immédiatement.
+                Concevoir un processeur virtuel 8-bit complet en C++17 oblige à maîtriser chaque détail du cycle Fetch-Decode-Execute, de la pile d'appels et de la gestion des interruptions matérielles et logicielles.
             </p>
-            <h4 class="text-base font-semibold text-text-main mt-6 mb-2">Passer du matériel virtuel à l'émulateur C++</h4>
+            <h4 class="text-base font-semibold text-text-main mt-6 mb-2">Fiabilité et observabilité</h4>
             <p class="text-text-light leading-relaxed">
-                Après avoir conçu ce CPU en Redstone, j'ai voulu aller plus loin en créant ma propre architecture complète en C++ (compilée avec <code>xmake</code>) accompagnée de son propre langage d'assemblage. Concevoir soi-même l'encodage binaire des instructions change complètement la manière dont on appréhende la performance logicielle au quotidien.
+                Avec <strong>FlaPU2Engine</strong> (compilé avec <code>xmake</code> sous Windows et Arch Linux), j'ai implémenté une IVT de 255 entrées avec masquage automatique, 23 ports d'E/S, un préprocesseur assembleur testé sous <code>GoogleTest</code> et un débogueur temps réel sous <code>ImGui</code>.
             </p>
         `,
     },

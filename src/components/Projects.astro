@@ -165,13 +165,18 @@ import {
                 >
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold tracking-wider bg-surface-hover border border-border-subtle text-text-light">
                                     {proj.type}
                                 </span>
                                 <span class="text-xs font-mono text-text-dim">
                                     {proj.yearDisplay}
                                 </span>
+                                {proj.status && (
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-accent-green/15 border border-accent-green/40 text-accent-green">
+                                        {proj.status}
+                                    </span>
+                                )}
                             </div>
                             <span class="text-xs text-text-muted group-hover:text-text-main group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
                                 ↗

@@ -447,13 +447,18 @@ function setupProjectFilters() {
             >
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold tracking-wider bg-surface-hover border border-border-subtle text-text-light">
                                 ${proj.type}
                             </span>
                             <span class="text-xs font-mono text-text-dim">
                                 ${proj.yearDisplay}
                             </span>
+                            ${
+                                proj.status
+                                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-accent-green/15 border border-accent-green/40 text-accent-green">${proj.status}</span>`
+                                    : ""
+                            }
                         </div>
                         <span class="text-xs text-text-muted group-hover:text-text-main group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
                             ↗
@@ -580,6 +585,14 @@ function setupProjectFilters() {
     projectsGrid.querySelectorAll<HTMLElement>(".project-card").forEach((card) => {
         card.addEventListener("click", () => {
             const projId = card.getAttribute("data-proj-id");
+            const project = projects.find((p) => p.id === projId);
+            if (project) openProjectPopup(project);
+        });
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-open-project]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const projId = btn.getAttribute("data-open-project");
             const project = projects.find((p) => p.id === projId);
             if (project) openProjectPopup(project);
         });
@@ -814,10 +827,15 @@ function openProjectPopup(project: Project) {
                 <!-- Colonne gauche : Description détaillée, contexte & liens (5 cols) -->
                 <div class="lg:col-span-5 space-y-6">
                     <div class="space-y-2">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span class="px-2 py-0.5 rounded text-[11px] font-mono uppercase font-semibold bg-surface-hover border border-border-subtle text-text-light">
                                 ${project.type}
                             </span>
+                            ${
+                                project.status
+                                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-accent-green/15 border border-accent-green/40 text-accent-green">${project.status}</span>`
+                                    : ""
+                            }
                             <span class="text-xs font-mono text-text-muted">
                                 ${project.yearDisplay} — ${project.context}
                             </span>
@@ -860,9 +878,13 @@ function openProjectPopup(project: Project) {
                     </div>
 
                     <div class="pt-3 border-t border-border-subtle flex flex-wrap items-center gap-3">
-                        <a href="${project.github}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-md bg-text-main text-bg text-xs font-medium hover:opacity-90 transition-opacity">
-                            Voir plus / GitHub ↗
-                        </a>
+                        ${
+                            project.github
+                                ? `<a href="${project.github}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-md bg-text-main text-bg text-xs font-medium hover:opacity-90 transition-opacity">Code source / GitHub ↗</a>`
+                                : `<span class="px-3.5 py-2 rounded-md bg-surface-hover border border-border-subtle text-xs font-mono text-text-muted">${
+                                      project.visibilityLabel ?? "Code privé"
+                                  }</span>`
+                        }
                         <a href="#stage-contact" id="modalDiscussBtn" class="px-4 py-2 rounded-md bg-surface border border-border-subtle hover:border-border-hover text-xs text-text-main transition-colors">
                             En discuter / Contact →
                         </a>
